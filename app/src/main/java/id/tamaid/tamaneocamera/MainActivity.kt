@@ -104,7 +104,6 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(previewView, FrameLayout.LayoutParams(-1, -1))
 
-        // Bar atas: flash, timer, chevron
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -118,7 +117,6 @@ class MainActivity : ComponentActivity() {
         top.addView(chevron, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 
-        // Titik 6
         val dotRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -137,7 +135,6 @@ class MainActivity : ComponentActivity() {
             topMargin = dp(86)
         })
 
-        // Panel pilihan langsung
         picker = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -163,7 +160,6 @@ class MainActivity : ComponentActivity() {
             topMargin = dp(160)
         })
 
-        // Bawah
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -194,7 +190,6 @@ class MainActivity : ComponentActivity() {
         }
         bottom.addView(zoomRow)
 
-        // Pil mode
         val modeRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -477,7 +472,7 @@ class MainActivity : ComponentActivity() {
 
     private fun changeExposure(direction: Int) {
         val range = camera?.cameraInfo?.exposureState?.exposureCompensationRange
-        if (range == null || range.isEmpty()) { showStatus("Exposure tidak didukung"); return }
+        if (range == null || (range.lower == 0 && range.upper == 0)) { showStatus("Exposure tidak didukung"); return }
         exposureIndex = (exposureIndex + direction).coerceIn(range.lower, range.upper)
         applyExposure()
     }
