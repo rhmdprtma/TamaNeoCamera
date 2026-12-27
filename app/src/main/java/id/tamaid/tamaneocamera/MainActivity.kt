@@ -4,7 +4,14 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -27,6 +34,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
@@ -50,10 +58,13 @@ import java.util.concurrent.TimeUnit
 class MainActivity : ComponentActivity() {
 
     private lateinit var previewView: PreviewView
+    private lateinit var tintView: View
     private lateinit var statusText: TextView
     private lateinit var shutter: TextView
     private lateinit var flashIcon: TextView
     private lateinit var timerIcon: TextView
+    private lateinit var aspectIcon: TextView
+    private lateinit var filterIcon: TextView
     private lateinit var picker: LinearLayout
     private lateinit var fotoPill: TextView
     private lateinit var videoPill: TextView
@@ -73,8 +84,28 @@ class MainActivity : ComponentActivity() {
     private var timerSeconds = 0
     private var latestMedia: Uri? = null
     private var exposureIndex = 0
+    private var aspect = "4:3"
+    private var filterIndex = 0
 
     private val yellow = Color.rgb(255, 214, 10)
+
+    private data class FilterDef(
+        val name: String, val sat: Float, val contrast: Float, val bright: Float,
+        val r: Float, val g: Float, val b: Float, val tint: Int
+    )
+
+    private val filters = listOf(
+        FilterDef("Asli", 1f, 1f, 0f, 1f, 1f, 1f, Color.TRANSPARENT),
+        FilterDef("Vivid", 1.55f, 1.12f, 0f, 1f, 1f, 1f, Color.TRANSPARENT),
+        FilterDef("Vivid Hangat", 1.55f, 1.12f, 0f, 1.12f, 1f, 0.82f, Color.argb(28, 255, 140, 0)),
+        FilterDef("Vivid Sejuk", 1.55f, 1.12f, 0f, 0.85f, 1f, 1.15f, Color.argb(28, 0, 120, 255)),
+        FilterDef("Dramatis", 0.82f, 1.32f, -14f, 1f, 1f, 1f, Color.argb(22, 0, 0, 0)),
+        FilterDef("Dramatis Hangat", 0.85f, 1.32f, -14f, 1.14f, 1f, 0.8f, Color.argb(30, 255, 120, 0)),
+        FilterDef("Dramatis Sejuk", 0.82f, 1.32f, -14f, 0.82f, 1f, 1.18f, Color.argb(30, 0, 110, 255)),
+        FilterDef("Mono", 0f, 1.05f, 0f, 1f, 1f, 1f, Color.argb(70, 128, 128, 128)),
+        FilterDef("Silvertone", 0f, 0.88f, 22f, 1f, 1f, 1f, Color.argb(55, 190, 190, 190)),
+        FilterDef("Noir", 0f, 1.55f, -26f, 1f, 1f, 1f, Color.argb(85, 40, 40, 40))
+    )
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -105,16 +136,28 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(previewView, FrameLayout.LayoutParams(-1, -1))
 
+        tintView = View(this).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            isClickable = false
+        }
+        root.addView(tintView, FrameLayout.LayoutParams(-1, -1))
+
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(38), dp(20), dp(4))
+            setPadding(dp(12), dp(38), dp(12), dp(4))
         }
-        flashIcon = icon("⚡") { showFlashPicker() }
+        flashIcon = icon("⚡̸") { showFlashPicker() }
         timerIcon = icon("◷") { showTimerPicker() }
+        aspectIcon = icon("4:3") { showAspectPicker() }
+        aspectIcon.textSize = 15f
+        aspectIcon.typeface = Typeface.DEFAULT_BOLD
+        filterIcon = icon("◐") { showFilterPicker() }
         val chevron = icon("⌄") { showExposurePicker() }
         top.addView(flashIcon, LinearLayout.LayoutParams(0, dp(44), 1f))
         top.addView(timerIcon, LinearLayout.LayoutParams(0, dp(44), 1f))
+        top.addView(aspectIcon, LinearLayout.LayoutParams(0, dp(44), 1f))
+        top.addView(filterIcon, LinearLayout.LayoutParams(0, dp(44), 1f))
         top.addView(chevron, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 
@@ -238,6 +281,8 @@ class MainActivity : ComponentActivity() {
             true
         }
         setContentView(root)
+        applyAspect()
+        updateFlashIcon()
     }
 
     private fun icon(label: String, action: () -> Unit) = TextView(this).apply {
@@ -273,13 +318,19 @@ class MainActivity : ComponentActivity() {
                 setTextColor(if (active) Color.BLACK else Color.WHITE)
                 background = if (active) rounded(yellow, dp(20), yellow)
                              else rounded(Color.TRANSPARENT, dp(20), Color.TRANSPARENT)
-                setPadding(dp(16), dp(9), dp(16), dp(9))
+                setPadding(dp(14), dp(9), dp(14), dp(9))
                 isClickable = true
                 setOnClickListener { onPick(i); picker.visibility = View.GONE }
             }
             picker.addView(b)
         }
         picker.visibility = View.VISIBLE
+    }
+
+    private fun updateFlashIcon() {
+        val off = flashMode == ImageCapture.FLASH_MODE_OFF
+        flashIcon.text = if (off) "⚡̸" else "⚡"
+        flashIcon.setTextColor(if (off) Color.WHITE else yellow)
     }
 
     private fun showFlashPicker() {
@@ -295,7 +346,7 @@ class MainActivity : ComponentActivity() {
         )) { i ->
             flashMode = modes[i]
             imageCapture?.flashMode = flashMode
-            flashIcon.setTextColor(if (flashMode == ImageCapture.FLASH_MODE_OFF) Color.WHITE else yellow)
+            updateFlashIcon()
             showStatus("Flash: ${listOf("Mati", "Otomatis", "Nyala")[i]}")
         }
     }
@@ -309,6 +360,61 @@ class MainActivity : ComponentActivity() {
             timerIcon.setTextColor(if (timerSeconds == 0) Color.WHITE else yellow)
             showStatus(if (timerSeconds == 0) "Timer mati" else "Timer ${timerSeconds} detik")
         }
+    }
+
+    private fun showAspectPicker() {
+        val values = listOf("4:3", "16:9", "1:1", "Penuh")
+        showPicker(values.map { it to (aspect == it) }) { i ->
+            aspect = values[i]
+            aspectIcon.text = if (aspect == "Penuh") "FULL" else aspect
+            applyAspect()
+            showStatus("Aspek $aspect")
+        }
+    }
+
+    private fun applyAspect() {
+        val w = resources.displayMetrics.widthPixels
+        val hScreen = resources.displayMetrics.heightPixels
+        if (aspect == "Penuh") {
+            previewView.layoutParams = FrameLayout.LayoutParams(-1, -1)
+            tintView.layoutParams = FrameLayout.LayoutParams(-1, -1)
+            return
+        }
+        val ratio = when (aspect) {
+            "4:3" -> 4f / 3f
+            "16:9" -> 16f / 9f
+            else -> 1f
+        }
+        val h = (w * ratio).toInt()
+        val top = maxOf(0, (hScreen - h) / 2 - dp(46))
+        previewView.layoutParams = FrameLayout.LayoutParams(-1, h, Gravity.TOP).apply { topMargin = top }
+        tintView.layoutParams = FrameLayout.LayoutParams(-1, h, Gravity.TOP).apply { topMargin = top }
+    }
+
+    private fun showFilterPicker() {
+        val first = filters.take(5)
+        val second = filters.drop(5)
+        val showingSecond = filterIndex >= 5
+        val group = if (showingSecond) second else first
+        val offset = if (showingSecond) 5 else 0
+        val options = group.mapIndexed { i, f -> f.name to (filterIndex == offset + i) } +
+            listOf((if (showingSecond) "‹" else "›") to false)
+        showPicker(options) { i ->
+            if (i == group.size) {
+                filterIndex = if (showingSecond) 0 else 5
+                applyFilterPreview()
+                showFilterPicker()
+            } else {
+                filterIndex = offset + i
+                applyFilterPreview()
+                showStatus("Filter: ${filters[filterIndex].name}")
+            }
+        }
+    }
+
+    private fun applyFilterPreview() {
+        tintView.setBackgroundColor(filters[filterIndex].tint)
+        filterIcon.setTextColor(if (filterIndex == 0) Color.WHITE else yellow)
     }
 
     private fun showExposurePicker() {
@@ -389,25 +495,96 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun savePhoto(capture: ImageCapture) {
+        capture.takePicture(ContextCompat.getMainExecutor(this),
+            object : ImageCapture.OnImageCapturedCallback() {
+                override fun onCaptureSuccess(image: ImageProxy) {
+                    try {
+                        val bitmap = imageProxyToBitmap(image)
+                        val cropped = cropToAspect(bitmap)
+                        val filtered = applyFilter(cropped)
+                        val uri = saveBitmap(filtered)
+                        latestMedia = uri
+                        if (uri != null) thumb.setImageURI(uri)
+                        Toast.makeText(this@MainActivity, "Foto tersimpan", Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) {
+                        showStatus("Gagal mengambil foto")
+                    } finally {
+                        image.close()
+                    }
+                }
+                override fun onError(exception: ImageCaptureException) {
+                    showStatus("Gagal mengambil foto")
+                }
+            })
+    }
+
+    private fun imageProxyToBitmap(image: ImageProxy): Bitmap {
+        val buffer = image.planes[0].buffer
+        val bytes = ByteArray(buffer.remaining())
+        buffer.get(bytes)
+        var bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        val rotation = image.imageInfo.rotationDegrees
+        if (rotation != 0 || lensFacing == CameraSelector.LENS_FACING_FRONT) {
+            val matrix = Matrix()
+            matrix.postRotate(rotation.toFloat())
+            if (lensFacing == CameraSelector.LENS_FACING_FRONT) matrix.postScale(-1f, 1f)
+            bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }
+        return bitmap
+    }
+
+    private fun cropToAspect(bitmap: Bitmap): Bitmap {
+        if (aspect == "Penuh") return bitmap
+        val ratio = when (aspect) {
+            "4:3" -> 3f / 4f
+            "16:9" -> 9f / 16f
+            else -> 1f
+        }
+        var w = bitmap.width
+        var h = (w / ratio).toInt()
+        if (h > bitmap.height) {
+            h = bitmap.height
+            w = (h * ratio).toInt()
+        }
+        val x = (bitmap.width - w) / 2
+        val y = (bitmap.height - h) / 2
+        return Bitmap.createBitmap(bitmap, x, y, w, h)
+    }
+
+    private fun applyFilter(bitmap: Bitmap): Bitmap {
+        val f = filters[filterIndex]
+        if (filterIndex == 0) return bitmap
+        val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val matrix = ColorMatrix()
+        matrix.setSaturation(f.sat)
+        val c = f.contrast
+        val t = (1f - c) * 127.5f + f.bright
+        val contrastMatrix = ColorMatrix(floatArrayOf(
+            c * f.r, 0f, 0f, 0f, t,
+            0f, c * f.g, 0f, 0f, t,
+            0f, 0f, c * f.b, 0f, t,
+            0f, 0f, 0f, 1f, 0f
+        ))
+        matrix.postConcat(contrastMatrix)
+        val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) }
+        canvas.drawBitmap(bitmap, 0f, 0f, paint)
+        return out
+    }
+
+    private fun saveBitmap(bitmap: Bitmap): Uri? {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "TamaNeo_${stamp()}.jpg")
             put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
             if (Build.VERSION.SDK_INT >= 29)
                 put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/TamaNeoCamera")
         }
-        val options = ImageCapture.OutputFileOptions.Builder(
-            contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values).build()
-        capture.takePicture(options, ContextCompat.getMainExecutor(this),
-            object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(result: ImageCapture.OutputFileResults) {
-                    latestMedia = result.savedUri
-                    result.savedUri?.let { thumb.setImageURI(it) }
-                    Toast.makeText(this@MainActivity, "Foto tersimpan", Toast.LENGTH_SHORT).show()
-                }
-                override fun onError(exception: ImageCaptureException) {
-                    showStatus("Gagal mengambil foto")
-                }
-            })
+        val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: return null
+        contentResolver.openOutputStream(uri)?.use { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+        }
+        return uri
     }
 
     private fun toggleVideo() {
@@ -466,6 +643,10 @@ class MainActivity : ComponentActivity() {
 
     private fun setZoom(requested: Float) {
         val state = camera?.cameraInfo?.zoomState?.value ?: return
+        if (requested < state.minZoomRatio) {
+            showStatus("0,5x tidak ada di HP ini")
+            return
+        }
         val target = requested.coerceIn(state.minZoomRatio, state.maxZoomRatio)
         camera?.cameraControl?.setZoomRatio(target)
         showStatus("Zoom ${String.format(Locale.US, "%.1f", target)}×")
