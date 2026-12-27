@@ -33,6 +33,11 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Pasang logo APK
+        run: |
+          mkdir -p app/src/main/res/drawable
+          cp logo.png app/src/main/res/drawable/logo.png
+
       - name: Build APK
         env:
           VERSION_CODE: ${{ github.run_number }}
