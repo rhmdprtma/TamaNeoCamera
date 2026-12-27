@@ -3,129 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080a0e">
-<title>TamaNeoCamera V3.3 | Tama-ID</title>
+<meta name="theme-color" content="#000">
+<title>TamaNeoCamera V4.1</title>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <style>
-:root{--yellow:#ffd60a;--blue:#62d8ff;--line:rgba(255,255,255,.2)}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+:root{--yellow:#ffd60a}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
 body{background:#000;color:#fff;height:100dvh;overflow:hidden;user-select:none}
 button{color:#fff;border:0;background:none;cursor:pointer}
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#080808;transform-origin:center;z-index:0;touch-action:pan-y}
-.glass{background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.055) 48%,rgba(120,190,255,.12));
-border:1px solid var(--line);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
-box-shadow:inset 0 1px 1px #ffffff55,0 8px 28px #0007}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;touch-action:pan-y}
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 42%,rgba(150,225,255,.16) 78%,rgba(255,255,255,.20));
+border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(22px) saturate(210%) brightness(1.18);
+-webkit-backdrop-filter:blur(22px) saturate(210%) brightness(1.18);
+box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -14px 24px rgba(255,255,255,.14),0 10px 34px rgba(0,0,0,.38)}
 #grid{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;
 background:linear-gradient(to right,transparent 33.2%,#ffffff55 33.3%,transparent 33.5%,transparent 66.5%,#ffffff55 66.7%,transparent 66.9%),
 linear-gradient(to bottom,transparent 33.2%,#ffffff55 33.3%,transparent 33.5%,transparent 66.5%,#ffffff55 66.7%,transparent 66.9%)}
-#top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;z-index:10}
-.brand{font-size:13px;font-weight:800;letter-spacing:1.4px;text-shadow:0 2px 8px #000}
-.brand small{display:block;font-size:9px;color:#c5e7f5;margin-top:3px}
-#indicators{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:0;right:0;z-index:9;
-display:flex;justify-content:center;gap:34px;font-size:19px;text-shadow:0 1px 6px #000;pointer-events:none}
-#indicators .ev{text-align:center;font-size:15px;font-weight:600;line-height:1.05}
+#indicators{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:0;right:0;z-index:9;
+display:flex;justify-content:center;gap:30px;font-size:18px;text-shadow:0 1px 6px #000;pointer-events:none}
+#indicators .ev{text-align:center;font-size:14px;font-weight:600;line-height:1.05}
 #indicators .ev small{display:block;font-size:9px;letter-spacing:1px}
-#status{position:fixed;top:calc(env(safe-area-inset-top) + 104px);left:50%;transform:translateX(-50%);
+#indFlash{color:var(--yellow)}
+#status{position:fixed;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);
 padding:9px 16px;border-radius:30px;font-size:12px;white-space:nowrap;z-index:70;display:none}
-#zoom{position:fixed;bottom:245px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:8}
-.zoomBtn{width:42px;height:42px;border-radius:50%;background:#0008;font-size:12px;font-weight:700;backdrop-filter:blur(12px)}
+#zoom{position:fixed;bottom:calc(196px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+display:flex;gap:12px;z-index:8;transition:opacity .2s}
+#zoom.hide{opacity:0;pointer-events:none}
+.zoomBtn{width:42px;height:42px;border-radius:50%;background:#0008;font-size:12px;font-weight:700;
+backdrop-filter:blur(12px);touch-action:none}
 .zoomBtn.active{background:#ffffff35;color:var(--yellow);transform:scale(1.1)}
-#hint{position:fixed;bottom:205px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffa0;white-space:nowrap;z-index:7;letter-spacing:1px}
-#zoomDial{position:fixed;bottom:196px;left:50%;transform:translateX(-50%) translateY(14px);
-width:min(370px,94vw);height:118px;z-index:15;display:none;touch-action:none;cursor:grab;
-opacity:0;transition:opacity .25s,transform .25s}
-#zoomDial.show{display:block;opacity:1;transform:translateX(-50%) translateY(0)}
+#zoomDial{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;
+transform:translateX(-50%) translateY(14px);width:min(370px,94vw);height:118px;z-index:15;
+display:none;touch-action:none;opacity:0;transition:opacity .25s,transform .25s}
+#zoomDial.show{display:block;opacity:1;transform:translateX(-50%)}
 #zoomDial canvas{width:100%;height:100%}
-#zoomVal{position:absolute;top:-6px;left:50%;transform:translateX(-50%);
-color:var(--yellow);font-weight:700;font-size:17px;text-shadow:0 1px 6px #000}
-#shutter{position:fixed;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-width:78px;height:78px;border-radius:50%;background:#fff;border:5px solid #ffffffc9;box-shadow:0 0 0 4px #ffffff35,0 8px 25px #0008;z-index:12;transition:.2s}
-#shutter:active{transform:translateX(-50%) scale(.92)}
-#shutter.recording{width:65px;height:65px;border-radius:20px;background:#ff453a;border:5px solid #fff}
-#dotsBtn{position:fixed;bottom:calc(124px + env(safe-area-inset-bottom));right:25px;width:52px;height:52px;border-radius:50%;
-display:grid;grid-template-columns:repeat(3,5px);gap:5px;place-content:center;z-index:12}
-#dotsBtn i{width:5px;height:5px;border-radius:50%;background:#fff}
-#bottom{position:fixed;bottom:0;left:0;right:0;height:calc(96px + env(safe-area-inset-bottom));
-padding:0 17px env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:space-between;
-background:linear-gradient(transparent,#000c 30%,#000e);z-index:9}
+#zoomVal{position:absolute;top:-6px;left:50%;transform:translateX(-50%);color:var(--yellow);
+font-weight:700;font-size:17px;text-shadow:0 1px 6px #000}
+#shutterRow{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:0;right:0;z-index:12;
+display:flex;align-items:center;justify-content:space-between;padding:0 26px}
 #thumb{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #fff}
-#flipBtn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none}
-#flipBtn svg{width:27px;height:27px}
-#modePill{width:min(300px,57vw);height:52px;border-radius:40px;overflow:hidden;touch-action:pan-y;position:relative}
-#modeTrack{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;will-change:transform}
+#shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:5px solid #ffffffc9;
+box-shadow:0 0 0 4px #ffffff35,0 8px 25px #0008;transition:.2s;flex:none}
+#shutter:active{transform:scale(.92)}
+#shutter.recording{width:65px;height:65px;border-radius:20px;background:#ff453a}
+#rightBtns{display:flex;flex-direction:column;gap:12px;align-items:center}
+#flipBtn,#dotsBtn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+transition:transform .35s cubic-bezier(.34,1.8,.4,1)}
+#flipBtn:active,#dotsBtn:active{transform:scale(.88)}
+#flipBtn svg{width:26px;height:26px;position:relative;z-index:1}
+#dotsBtn{grid-template-columns:repeat(3,5px);gap:5px;place-content:center}
+#dotsBtn i{width:5px;height:5px;border-radius:50%;background:#fff;position:relative;z-index:1}
+#modePill{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+width:min(330px,88vw);height:52px;border-radius:40px;overflow:hidden;touch-action:pan-y;z-index:12}
+#modeBubble{position:absolute;top:50%;left:50%;width:92px;height:40px;border-radius:99px;z-index:1;
+transform:translate(-50%,-50%);pointer-events:none;
+background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.12) 45%,rgba(160,230,255,.22));
+border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(14px) saturate(200%);
+box-shadow:inset 0 1.5px 1px #fff,inset 0 -10px 18px rgba(255,255,255,.16),0 6px 20px rgba(0,0,0,.3);
+transition:transform .45s cubic-bezier(.34,1.6,.4,1)}
+#modeTrack{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;z-index:2;will-change:transform}
 .mode{width:92px;flex:none;font-size:11px;font-weight:700;color:#ddd;padding:12px 0;opacity:.7}
-.mode.active{color:var(--yellow);opacity:1;background:#ffffff20;border-radius:30px}
+.mode.active{color:var(--yellow);opacity:1}
 #quick{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;
-border-radius:30px;padding:14px 20px 34px;display:none;
-background:rgba(28,30,34,.55);border:1px solid rgba(255,255,255,.18);
-backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%);
-box-shadow:0 -6px 40px #0008}
+border-radius:30px;padding:14px 20px 34px;display:none;background:rgba(38,40,44,.88);
+border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
 .grab{width:46px;height:5px;border-radius:10px;background:#ffffff80;margin:0 auto 26px}
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 8px;text-align:center}
-.qitem button{width:74px;height:74px;border-radius:50%;background:rgba(0,0,0,.82);color:#fff;
-font-size:27px;display:grid;place-items:center;margin:0 auto;position:relative}
-.qitem button svg{width:34px;height:34px}
-.qitem span{display:block;font-size:13px;letter-spacing:1.5px;margin-top:12px;text-transform:uppercase;color:#fff}
-.qitem .badge{position:absolute;right:13px;bottom:13px;width:19px;height:19px;border-radius:50%;
+.qitem button{width:74px;height:74px;border-radius:50%;background:#0a0a0c;display:grid;place-items:center;
+margin:0 auto;position:relative;border:1px solid rgba(255,255,255,.10);
+box-shadow:inset 0 1px 1px rgba(255,255,255,.22)}
+.qitem button svg{width:32px;height:32px}
+.qitem span{display:block;font-size:13px;letter-spacing:1.5px;margin-top:12px;text-transform:uppercase}
+.qitem .badge{position:absolute;right:12px;bottom:12px;width:19px;height:19px;border-radius:50%;
 background:#fff;color:#000;font-size:11px;font-weight:800;display:grid;place-items:center}
-.qitem .asp{color:var(--yellow);font-size:16px;font-weight:700;border:2px solid var(--yellow);
-border-radius:7px;padding:5px 7px;line-height:1}
-.qitem.center{grid-column:2}
+.qitem .asp{color:var(--yellow);font-size:14px;font-weight:700;border:2px solid var(--yellow);
+border-radius:7px;padding:4px 5px;line-height:1}
+.qitem .plusminus{font-size:30px;line-height:1}
 #expoRow{display:none;align-items:center;gap:10px;margin-top:22px;font-size:12px}
 #expoRow input{flex:1}
 .panel{position:fixed;inset:0;z-index:40;background:rgba(7,10,16,.94);backdrop-filter:blur(30px);
--webkit-backdrop-filter:blur(30px);display:none;overflow-y:auto;overscroll-behavior:contain;
-padding:calc(env(safe-area-inset-top) + 16px) 20px calc(35px + env(safe-area-inset-bottom))}
+display:none;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(35px + env(safe-area-inset-bottom))}
 .panelHead{display:flex;align-items:center;gap:13px;margin-bottom:24px}
 .panelHead h2{font-size:23px;flex:1}
 .back{width:42px;height:42px;border-radius:50%;background:#ffffff17;border:1px solid #ffffff25;font-size:20px}
-.setting{min-height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff1c;gap:12px;font-size:13px}
+.setting{min-height:60px;display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid #ffffff1c;gap:12px;font-size:13px}
 .setting select,.setting input{max-width:145px;background:#303741;color:#fff;padding:9px;border-radius:10px;border:1px solid #ffffff30}
-.setting input[type=range]{width:125px;padding:0}
-.setting select option{color:#000}
 .switch{width:49px;height:29px;border-radius:30px;background:#555;position:relative;flex:none}
 .switch:after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;background:#fff;border-radius:50%;transition:.2s}
 .switch.on{background:#20bd75}.switch.on:after{left:23px}
-.action{display:block;width:100%;padding:15px;margin-top:13px;border-radius:16px;text-align:center;font-weight:700;background:#ffffff17;border:1px solid #ffffff25}
+.action{display:block;width:100%;padding:15px;margin-top:13px;border-radius:16px;text-align:center;
+font-weight:700;background:#ffffff17;border:1px solid #ffffff25}
 #galleryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 #galleryGrid img,#galleryGrid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#222}
 #empty{text-align:center;color:#aaa;margin:50px 0}
 #viewer{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
 #viewerMedia{flex:1;display:grid;place-items:center;overflow:hidden}
 #viewerMedia img,#viewerMedia video{max-width:100%;max-height:100%;object-fit:contain}
-#viewerMedia video{width:100%;height:100%}
-#viewerActions{display:flex;justify-content:space-around;gap:8px;padding:18px 8px calc(18px + env(safe-area-inset-bottom))}
+#viewerActions{display:flex;justify-content:space-around;padding:18px 8px calc(18px + env(safe-area-inset-bottom))}
 #viewerActions button{padding:10px 12px;border-radius:20px;background:#ffffff18;font-size:12px}
 #flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80}
 #focus{display:none;position:fixed;width:65px;height:65px;border:2px solid var(--yellow);border-radius:6px;pointer-events:none;z-index:5}
-#focus.big{width:118px;height:118px;border-width:2.5px}
-#horizonWrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
-#horizonWrap .fixed{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;gap:34px}
-#horizonWrap .fixed i{display:block;width:26px;height:2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #0009}
-#horizonLine{position:absolute;left:50%;top:0;width:118px;height:2px;margin:-1px 0 0 -59px;background:#fff;border-radius:2px;box-shadow:0 0 6px #0009}
-#horizonWrap.level #horizonLine{background:var(--blue);box-shadow:0 0 12px #50c8fff2}
+#focus.big{width:118px;height:118px}
+.panel p{line-height:1.7;color:#e8f6fb;margin:12px 0;font-size:14px}
 #aboutLogo{width:85px;height:85px;border-radius:50%;margin:25px auto;
 background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-shadow:0 0 35px #35bfff80}
-.panel p{line-height:1.7;color:#e8f6fb;margin:12px 0;font-size:14px}
-@media(max-height:700px){#zoom{bottom:220px}#hint{bottom:185px}#zoomDial{bottom:172px}
-#shutter{bottom:calc(100px + env(safe-area-inset-bottom))}
-#dotsBtn{bottom:calc(110px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
 <div id="grid"></div><div id="focus"></div><div id="flashFx"></div>
-<div id="horizonWrap"><div class="fixed"><i></i><i></i></div><div id="horizonLine"></div></div>
-
-<header id="top">
- <div class="brand">TAMA<span style="color:#62d8ff">NEO</span><small>CAMERA SYSTEM • V3.3</small></div>
-</header>
-<div id="indicators">
- <span id="indFlash">⚡</span><span id="indLive">◎</span>
- <span class="ev"><span id="indEV">0,0</span><small>EV</small></span>
- <span id="indNight">☾</span>
-</div>
+<div id="indicators"><span id="indFlash">⚡</span><span id="indLive">◎</span>
+<span class="ev"><span id="indEV">0,0</span><small>EV</small></span><span id="indNight">☾</span></div>
 <div id="status" class="glass"></div>
 
 <div id="zoom">
@@ -134,317 +124,223 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  <button class="zoomBtn" data-zoom="2">2×</button>
  <button class="zoomBtn" data-zoom="3">3×</button>
 </div>
-<div id="hint">TAMA-ID • PROFESSIONAL CAMERA</div>
 <div id="zoomDial"><div id="zoomVal">1,0x</div><canvas id="dialCanvas" width="740" height="236"></canvas></div>
 
-<button id="shutter" aria-label="Ambil foto atau rekam video"></button>
-<button id="dotsBtn" class="glass" aria-label="Quick Controls"><i></i><i></i><i></i><i></i><i></i><i></i></button>
-
-<div id="quick">
- <div class="grab"></div>
- <div class="qgrid">
-  <div class="qitem" id="qFlash"><button><span id="flashIcon">⚡</span><span class="badge" id="flashBadge" style="display:none">A</span></button>
-   <span data-id="Kilat" data-en="Flash">Kilat</span></div>
-  <div class="qitem" id="qLive"><button id="liveIcon">◎</button><span data-id="Live" data-en="Live">Live</span></div>
-  <div class="qitem" id="qAspect"><button><span class="asp" id="aspectIcon">4:3</span></button>
-   <span data-id="Aspek" data-en="Aspect">Aspek</span></div>
-  <div class="qitem" id="qTimer"><button id="timerIcon">⊘</button><span data-id="Timer" data-en="Timer">Timer</span></div>
-  <div class="qitem" id="qExpo"><button>±</button><span data-id="Eksposur" data-en="Exposure">Eksposur</span></div>
-  <div class="qitem" id="qFilter"><button>
-   <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6">
-   <circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></svg></button>
-   <span data-id="Filter" data-en="Filter">Filter</span></div>
-  <div class="qitem center" id="qNight"><button>☾<span class="badge" id="nightBadge">A</span></button>
-   <span data-id="Mode Malam" data-en="Night Mode">Mode Malam</span></div>
- </div>
- <div id="expoRow"><span>-2</span><input id="exposure" type="range" min="-2" max="2" step=".1" value="0"><span>+2</span></div>
-</div>
-
-<div id="bottom">
+<div id="shutterRow">
  <img id="thumb" alt="Galeri">
- <div id="modePill" class="glass"><div id="modeTrack"></div></div>
- <button id="flipBtn" class="glass" aria-label="Balik kamera">
-  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round">
-  <path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M17 2v5h-5M7 22v-5h5"/></svg>
- </button>
+ <button id="shutter" aria-label="Shutter"></button>
+ <div id="rightBtns">
+  <button id="dotsBtn" class="glass" aria-label="Kontrol"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+  <button id="flipBtn" class="glass" aria-label="Balik kamera">
+   <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round">
+   <path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M17 2v5h-5M7 22v-5h5"/></svg>
+  </button>
+ </div>
+</div>
+<div id="modePill" class="glass"><div id="modeBubble"></div><div id="modeTrack"></div></div>
+
+<div id="quick"><div class="grab"></div><div class="qgrid">
+ <div class="qitem" id="qFlash"><button>
+  <svg viewBox="0 0 24 24" fill="#ffd60a"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+  <span class="badge" id="flashBadge" style="display:none">A</span></button><span>Kilat</span></div>
+ <div class="qitem" id="qLive"><button>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7">
+  <circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="3.2"/>
+  <line id="liveSlash" x1="4" y1="20" x2="20" y2="4" style="display:none"/></svg></button><span>Live</span></div>
+ <div class="qitem" id="qAspect"><button><span class="asp" id="aspectIcon">4:3</span></button><span>Aspek</span></div>
+ <div class="qitem" id="qTimer"><button>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round">
+  <circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M9.5 2.5h5"/>
+  <line id="timerSlash" x1="5" y1="19" x2="19" y2="6"/></svg></button><span>Timer</span></div>
+ <div class="qitem" id="qExpo"><button><span class="plusminus">±</span></button><span>Eksposur</span></div>
+ <div class="qitem" id="qFilter"><button>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6">
+  <circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></svg></button><span>Filter</span></div>
+ <div class="qitem" style="grid-column:2" id="qNight"><button>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round">
+  <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+  <span class="badge" id="nightBadge">A</span></button><span>Mode Malam</span></div>
+ <div class="qitem" id="qSettings"><button>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="3.2"/>
+  <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+  </button><span>Pengaturan</span></div>
+</div>
+<div id="expoRow"><span>-2</span><input id="exposure" type="range" min="-2" max="2" step=".1" value="0"><span>+2</span></div>
 </div>
 
 <section class="panel" id="settings">
- <div class="panelHead"><button class="back" data-back>‹</button>
-  <h2 data-id="Pengaturan Kamera" data-en="Camera Settings">Pengaturan Kamera</h2>
-  <button class="back" data-home aria-label="Close">✕</button></div>
- <div class="setting"><span data-id="Bahasa" data-en="Language">Bahasa</span>
+ <div class="panelHead"><button class="back" data-back>‹</button><h2>Pengaturan Kamera</h2>
+ <button class="back" data-home>✕</button></div>
+ <div class="setting"><span>Bahasa</span>
   <select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></div>
- <div class="setting"><span data-id="Kamera Gesture" data-en="Gesture Camera">Kamera Gesture</span>
-  <button type="button" class="switch on" id="swGesture" role="switch" aria-checked="true" aria-label="Gesture Camera"></button></div>
- <div class="setting"><span data-id="Live Photo" data-en="Live Photo">Live Photo</span><div class="switch on" id="swLive"></div></div>
- <div class="setting"><span data-id="Simpan Otomatis" data-en="Auto Save">Simpan Otomatis</span><div class="switch" id="swSave"></div></div>
- <div class="setting"><span data-id="Suara Shutter" data-en="Shutter Sound">Suara Shutter</span><div class="switch on" id="swSound"></div></div>
- <div class="setting"><span data-id="Getaran" data-en="Vibration">Getaran</span><div class="switch on" id="swVibrate"></div></div>
- <div class="setting"><span data-id="Mirror Kamera Depan" data-en="Front Camera Mirror">Mirror Kamera Depan</span><div class="switch on" id="swMirror"></div></div>
- <div class="setting"><span data-id="Grid Kamera" data-en="Camera Grid">Grid Kamera</span><div class="switch" id="swGrid"></div></div>
- <div class="setting"><span data-id="Tanda Tangan Foto" data-en="Photo Signature">Tanda Tangan Foto</span><div class="switch on" id="swSign"></div></div>
- <div class="setting"><span data-id="Resolusi Video" data-en="Video Resolution">Resolusi Video</span>
+ <div class="setting"><span>Kamera Gesture</span><button type="button" class="switch on" id="swGesture"></button></div>
+ <div class="setting"><span>Live Photo</span><div class="switch on" id="swLive"></div></div>
+ <div class="setting"><span>Simpan Otomatis</span><div class="switch" id="swSave"></div></div>
+ <div class="setting"><span>Suara Shutter</span><div class="switch on" id="swSound"></div></div>
+ <div class="setting"><span>Getaran</span><div class="switch on" id="swVibrate"></div></div>
+ <div class="setting"><span>Mirror Kamera Depan</span><div class="switch on" id="swMirror"></div></div>
+ <div class="setting"><span>Grid Kamera</span><div class="switch" id="swGrid"></div></div>
+ <div class="setting"><span>Resolusi Video</span>
   <select id="quality"><option value="1280">HD</option><option value="1920" selected>Full HD</option>
-  <option value="3840" data-id="4K jika didukung" data-en="4K if supported">4K jika didukung</option></select></div>
- <div class="setting"><span data-id="Laju Bingkai" data-en="Frame Rate">Laju Bingkai</span>
+  <option value="3840">4K jika didukung</option></select></div>
+ <div class="setting"><span>Laju Bingkai</span>
   <select id="fps"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></div>
- <div class="setting"><span data-id="ISO simulasi tampilan" data-en="ISO display simulation">ISO simulasi tampilan</span>
-  <input id="iso" type="range" min="50" max="1600" value="100"></div>
- <div class="setting"><span data-id="Kecerahan" data-en="Brightness">Kecerahan</span><input id="brightness" type="range" min="50" max="150" value="100"></div>
- <div class="setting"><span data-id="Kontras" data-en="Contrast">Kontras</span><input id="contrast" type="range" min="50" max="150" value="100"></div>
- <div class="setting"><span data-id="Saturasi" data-en="Saturation">Saturasi</span><input id="saturation" type="range" min="0" max="200" value="110"></div>
- <div class="setting"><span data-id="Fokus visual" data-en="Visual focus">Fokus visual</span>
-  <input id="manualFocus" type="range" min="0" max="10" value="0"></div>
- <div class="setting"><span data-id="Filter" data-en="Filter">Filter</span>
-  <select id="filter"><option value="none" data-id="Asli" data-en="Original">Asli</option>
-  <option value="grayscale(1)" data-id="Hitam &amp; Putih" data-en="Black &amp; White">Hitam &amp; Putih</option>
-  <option value="sepia(.5)" data-id="Vintage" data-en="Vintage">Vintage</option>
-  <option value="saturate(1.5)" data-id="Cerah" data-en="Vivid">Cerah</option>
-  <option value="contrast(1.2)" data-id="Sinematik" data-en="Cinema">Sinematik</option></select></div>
- <button class="action" id="guideBtn" data-id="📖 Panduan Penggunaan" data-en="📖 How to Use">📖 Panduan Penggunaan</button>
- <button class="action" id="aboutBtn" data-id="ⓘ Tentang TamaNeoCamera" data-en="ⓘ About TamaNeoCamera">ⓘ Tentang TamaNeoCamera</button>
- <button class="action" id="restartBtn" data-id="↻ Restart Kamera" data-en="↻ Restart Camera">↻ Restart Kamera</button>
+ <div class="setting"><span>Kecerahan</span><input id="brightness" type="range" min="50" max="150" value="100"></div>
+ <div class="setting"><span>Kontras</span><input id="contrast" type="range" min="50" max="150" value="100"></div>
+ <div class="setting"><span>Saturasi</span><input id="saturation" type="range" min="0" max="200" value="110"></div>
+ <div class="setting"><span>Filter</span>
+  <select id="filter"><option value="none">Asli</option><option value="grayscale(1)">Hitam &amp; Putih</option>
+  <option value="sepia(.5)">Vintage</option><option value="saturate(1.5)">Cerah</option>
+  <option value="contrast(1.2)">Sinematik</option></select></div>
+ <button class="action" id="guideBtn">📖 Panduan Penggunaan</button>
+ <button class="action" id="aboutBtn">ⓘ Tentang TamaNeoCamera</button>
+ <button class="action" id="restartBtn">↻ Restart Kamera</button>
 </section>
 
 <section class="panel" id="gallery">
- <div class="panelHead"><button class="back" data-back>‹</button>
-  <h2 data-id="Galeri Saya" data-en="My Gallery">Galeri Saya</h2>
-  <button class="back" data-home aria-label="Close">✕</button></div>
+ <div class="panelHead"><button class="back" data-back>‹</button><h2>Galeri Saya</h2>
+ <button class="back" data-home>✕</button></div>
  <p id="galleryCount">0 Media</p><div id="galleryGrid"></div>
- <div id="empty" data-id="Belum ada foto atau video." data-en="No photos or videos yet.">Belum ada foto atau video.</div>
+ <div id="empty">Belum ada foto atau video.</div>
 </section>
 
 <section class="panel" id="guide">
- <div class="panelHead"><button class="back" data-back>‹</button>
-  <h2 data-id="Panduan Kamera" data-en="Camera Guide">Panduan Kamera</h2></div>
- <p data-id="<b>Foto:</b> Tekan shutter. Tahan untuk Burst." data-en="<b>Photo:</b> Tap the shutter. Hold for Burst."><b>Foto:</b> Tekan shutter. Tahan untuk Burst.</p>
- <p data-id="<b>Video:</b> Pilih VIDEO, tekan shutter untuk mulai dan berhenti." data-en="<b>Video:</b> Select VIDEO, then tap the shutter to start or stop."><b>Video:</b> Pilih VIDEO, tekan shutter untuk mulai dan berhenti.</p>
- <p data-id="<b>Mode:</b> Geser pilihan mode di bagian bawah." data-en="<b>Modes:</b> Swipe the mode selector at the bottom."><b>Mode:</b> Geser pilihan mode di bagian bawah.</p>
- <p data-id="<b>Zoom:</b> Ketuk tombol zoom untuk loncat, tahan tombol atau cubit layar untuk dial melengkung, seret dial untuk zoom halus sampai 5x." data-en="<b>Zoom:</b> Tap a zoom button, hold it or pinch the preview to open the curved dial, then drag to adjust up to 5x."><b>Zoom:</b> Ketuk tombol zoom untuk loncat, tahan tombol atau cubit layar untuk dial melengkung, seret dial untuk zoom halus sampai 5x.</p>
- <p data-id="<b>Titik enam:</b> Ketuk untuk Kilat, Live, Aspek, Timer, Eksposur, Filter, Mode Malam. Tahan untuk Pengaturan Lengkap." data-en="<b>Six dots:</b> Tap for Flash, Live, Aspect, Timer, Exposure, Filter, and Night Mode. Hold for Full Settings."><b>Titik enam:</b> Ketuk untuk Kilat, Live, Aspek, Timer, Eksposur, Filter, Mode Malam. Tahan untuk Pengaturan Lengkap.</p>
- <p data-id="<b>Fokus:</b> Ketuk area preview." data-en="<b>Focus:</b> Tap the preview area."><b>Fokus:</b> Ketuk area preview.</p>
- <p data-id="<b>Live:</b> Klip pendek pendamping foto, bukan format Live Photo native iPhone. Tekan lama foto di galeri." data-en="<b>Live:</b> A short companion clip, not native iPhone Live Photo format. Long-press a photo in the gallery."><b>Live:</b> Klip pendek pendamping foto, bukan format Live Photo native iPhone. Tekan lama foto di galeri.</p>
- <p data-id="<b>Gestur:</b> 1 jari timer 1 detik, 3 jari 3 detik, 5 jari 5 detik, 10 jari 10 detik. Dua jari mulai video, kepalan berhenti." data-en="<b>Gestures:</b> 1 finger = 1-second timer, 3 = 3 seconds, 5 = 5 seconds, 10 = 10 seconds. Two fingers start video; a fist stops it."><b>Gestur:</b> 1 jari timer 1 detik, 3 jari 3 detik, 5 jari 5 detik, 10 jari 10 detik. Dua jari mulai video, kepalan berhenti.</p>
- <p data-id="Gestur butuh izin kamera dan internet untuk memuat MediaPipe." data-en="Gestures require camera permission and an internet connection to load MediaPipe.">Gestur butuh izin kamera dan internet untuk memuat MediaPipe.</p>
+ <div class="panelHead"><button class="back" data-back>‹</button><h2>Panduan Kamera</h2></div>
+ <p><b>Foto:</b> Tekan shutter. Tahan untuk Burst, langsung jepret.</p>
+ <p><b>Video:</b> Pilih VIDEO, tekan shutter untuk mulai dan berhenti.</p>
+ <p><b>Siri:</b> Pilih SIRI, tekan shutter, bilang foto, video, atau timer.</p>
+ <p><b>Mode:</b> Geser pil mode di bawah shutter, gelembung kacanya meluncur.</p>
+ <p><b>Zoom:</b> Ketuk buat loncat, geser ke atas buat dial, tombolnya hilang pas dial muncul.</p>
+ <p><b>Gestur:</b> 1 jari 1 detik, 3 jari 3 detik, 5 jari 5 detik, 10 jari 10 detik. Dua jari mulai video, kepalan berhenti.</p>
 </section>
 
 <section class="panel" id="about">
- <div class="panelHead"><button class="back" data-back>‹</button>
-  <h2 data-id="Tentang" data-en="About">Tentang</h2></div>
- <div id="aboutLogo"></div>
- <h2 style="text-align:center">TamaNeoCamera</h2>
- <p style="text-align:center" data-id="Sistem Kamera Profesional V3.3" data-en="Professional Camera System V3.3">Sistem Kamera Profesional V3.3</p>
- <p data-id="Kamera berbasis web dengan kontrol foto, video, gestur, galeri, dan antarmuka Liquid Glass." data-en="A web-based camera with photo, video, gesture, gallery controls, and a Liquid Glass interface.">Kamera berbasis web dengan kontrol foto, video, gestur, galeri, dan antarmuka Liquid Glass.</p>
- <p data-id="Beberapa kemampuan kamera profesional bergantung pada dukungan perangkat dan browser." data-en="Some professional camera capabilities depend on device and browser support.">Beberapa kemampuan kamera profesional bergantung pada dukungan perangkat dan browser.</p>
- <p data-id="<b>Pengembang</b><br>Rahmad Pratama (Tama-ID)" data-en="<b>Developer</b><br>Rahmad Pratama (Tama-ID)"><b>Pengembang</b><br>Rahmad Pratama (Tama-ID)</p>
- <p data-id="<b>Mitra</b><br>Apriliana" data-en="<b>Partner</b><br>Apriliana"><b>Mitra</b><br>Apriliana</p>
+ <div class="panelHead"><button class="back" data-back>‹</button><h2>Tentang</h2></div>
+ <div id="aboutLogo"></div><h2 style="text-align:center">TamaNeoCamera</h2>
+ <p style="text-align:center">Sistem Kamera Profesional V4.1</p>
+ <p>Kamera berbasis web dengan tampilan mengikuti kamera iPhone sekarang, ditambah gestur, galeri, dan pengaturan khas TamaNeoCamera.</p>
+ <p><b>Pengembang</b><br>Rahmad Pratama (Tama-ID)</p>
+ <p><b>Mitra</b><br>Apriliana</p>
  <p style="text-align:center">© 2026 Tama-ID</p>
 </section>
 
-<div id="viewer">
- <div id="viewerMedia"></div>
+<div id="viewer"><div id="viewerMedia"></div>
  <div id="viewerActions">
-  <button id="viewerClose" data-id="Tutup" data-en="Close">Tutup</button>
-  <button id="viewerShare" data-id="Bagikan" data-en="Share">Bagikan</button>
-  <button id="viewerSave" data-id="Simpan" data-en="Save">Simpan</button>
-  <button id="viewerDelete" data-id="Hapus" data-en="Delete">Hapus</button>
- </div>
-</div>
+  <button id="viewerClose">Tutup</button><button id="viewerShare">Bagikan</button>
+  <button id="viewerSave">Simpan</button><button id="viewerDelete">Hapus</button>
+ </div></div>
 
 <script>
 'use strict';
-const $=id=>document.getElementById(id), cam=$('cam');
-let stream=null,currentTrack=null,facing='environment',zoom=1;
-let recording=false,recorder=null,items=[],currentItem=null,db=null;
-let hands=null,handsBusy=false,gestureLoop=false,handsRetry=0;
-let gestureState='',gestureSince=0,gestureCooldown=0,countdownActive=false;
-let flashMode=0,timerSec=0,aspect='4:3',night=false,live=true;
-let timeLapseTimer=null,pressTimer=null,burstTimer=null,longPressed=false;
-let lastTouchX=0,lastTouchY=0,pinchStart=0,pinchZoom=1;
-let currentPanel=null,panelHistory=[],dragStart=0,dragging=false,dragMoved=false,modeIdx=2;
-const modes=['SLO-MO','VIDEO','FOTO','POTRET','CINEMATIC','TIME-LAPSE','PANO'];
+const $=id=>document.getElementById(id),cam=$('cam');
+let stream=null,currentTrack=null,facing='environment',zoom=1,recording=false,recorder=null;
+let items=[],currentItem=null,db=null,flashMode=0,timerSec=0,aspect='4:3',night=false,live=true;
+let timeLapseTimer=null,pressTimer=null,burstTimer=null,longPressed=false,modeIdx=3,camBusy=false;
+let currentPanel=null,panelHistory=[],countdownActive=false,countdownTimer=null;
+const modes=['SLO-MO','VIDEO','SIRI','FOTO','POTRET','CINEMATIC','TIME-LAPSE','PANO'];
 const activeMode=()=>modes[modeIdx];
-const settings={gesture:true,save:false,sound:true,vibrate:true,mirror:true,sign:true,grid:false};
-
-function baseNotify(m){const el=$('status');el.textContent=m;el.style.display='block';
+const settings={gesture:true,save:false,sound:true,vibrate:true,mirror:true,grid:false};
+function notify(m){const el=$('status');el.textContent=m;el.style.display='block';
  clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.display='none',2300);}
 function vibrate(ms=20){if(settings.vibrate&&navigator.vibrate)navigator.vibrate(ms);}
+/* Bahasa */
+const i18n={'Pengaturan Kamera':'Camera Settings','Bahasa':'Language','Kamera Gesture':'Gesture Camera',
+'Simpan Otomatis':'Auto Save','Suara Shutter':'Shutter Sound','Getaran':'Vibration',
+'Mirror Kamera Depan':'Front Mirror','Grid Kamera':'Camera Grid','Resolusi Video':'Video Resolution',
+'Laju Bingkai':'Frame Rate','Kecerahan':'Brightness','Kontras':'Contrast','Saturasi':'Saturation',
+'Galeri Saya':'My Gallery','Panduan Kamera':'Camera Guide','Tentang':'About',
+'Kilat':'Flash','Aspek':'Aspect','Eksposur':'Exposure','Mode Malam':'Night Mode',
+'Pengaturan':'Settings','Tutup':'Close','Bagikan':'Share','Simpan':'Save','Hapus':'Delete',
+'Belum ada foto atau video.':'No photos or videos yet.'};
+function applyLang(){const en=$('lang').value==='en';
+ document.documentElement.lang=$('lang').value;
+ document.querySelectorAll('span,h2,button,p,div').forEach(el=>{
+  if(el.children.length)return;const t=el.textContent.trim();
+  if(en&&i18n[t]){el.dataset.id=t;el.textContent=i18n[t];}
+  else if(!en&&el.dataset.id)el.textContent=el.dataset.id;});
+ try{localStorage.setItem('tamaLang',$('lang').value);}catch(e){}}
+$('lang').onchange=applyLang;
+try{$('lang').value=localStorage.getItem('tamaLang')||'id';}catch(e){}
 function showPanel(id,push=true){$('quick').style.display='none';
  if(currentPanel&&push&&currentPanel!==id)panelHistory.push(currentPanel);
  document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
  $(id).style.display='block';currentPanel=id;}
-function closePanel(){
- if(panelHistory.length)showPanel(panelHistory.pop(),false);
+function closePanel(){if(panelHistory.length)showPanel(panelHistory.pop(),false);
  else{document.querySelectorAll('.panel').forEach(p=>p.style.display='none');currentPanel=null;}}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=closePanel);
-document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{
- panelHistory=[];currentPanel=null;
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{panelHistory=[];currentPanel=null;
  document.querySelectorAll('.panel').forEach(p=>p.style.display='none');});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
- if($('viewer').style.display==='flex')closeViewer();
- else if(currentPanel)closePanel();else closeQuick();});
-
-/* Bahasa */
-let currentLang='id';
-const translations={
- 'Kamera berhasil diaktifkan':'Camera ready',
- 'Browser tidak mendukung kamera':'This browser does not support camera access',
- 'Kamera belum siap':'Camera is not ready yet',
- 'Hentikan video sebelum mengambil foto':'Stop the video before taking a photo',
- 'Foto berhasil disimpan':'Photo saved','Gagal membuat foto':'Could not create the photo',
- 'Media kosong, tidak bisa disimpan':'Empty media cannot be saved',
- 'Video tersimpan':'Video saved','Menyimpan video...':'Saving video...','● REC':'● REC',
- 'Gestur gagal dimuat, cek koneksi':'Could not load gestures. Check your connection.',
- 'Penyimpanan lokal tidak tersedia':'Local storage is unavailable',
- 'Galeri gagal dimuat':'Could not load gallery','Media dihapus':'Media deleted',
- 'Gagal menghapus media':'Could not delete media','Timer mati':'Timer off',
- 'Mode Malam hidup':'Night mode on','Mode Malam otomatis':'Night mode set to automatic',
- 'Kilat: Mati':'Flash: Off','Kilat: Hidup':'Flash: On',
- 'Kilat: Otomatis (tanpa sensor cahaya)':'Flash: Auto (no ambient-light sensor)',
- 'Hentikan video terlebih dahulu':'Stop the video first','Burst Mode':'Burst mode',
- 'Time-Lapse dihentikan':'Time-Lapse stopped','Time-Lapse aktif':'Time-Lapse active'};
-function applyLanguage(lang){currentLang=lang==='en'?'en':'id';$('lang').value=currentLang;
- document.documentElement.lang=currentLang;
- document.querySelectorAll('[data-id][data-en]').forEach(el=>{
-  const v=el.dataset[currentLang];
-  if(v!==undefined){if(v.includes('<'))el.innerHTML=v;else el.textContent=v;}});
- try{localStorage.setItem('tamaNeoCameraLanguage',currentLang);}catch(e){}
- renderGallery();}
-$('lang').onchange=e=>applyLanguage(e.target.value);
-try{applyLanguage(localStorage.getItem('tamaNeoCameraLanguage')||'id');}catch(e){applyLanguage('id');}
-function notify(m){
- if(currentLang==='en'){
-  if(translations[m])m=translations[m];
-  else if(m.startsWith('Timer '))m=m.replace(' detik',' seconds');
-  else if(m.startsWith('Aspek '))m='Aspect '+m.slice(6);
-  else if(m.startsWith('Kamera gagal: '))m='Camera failed: '+m.slice(14);
-  else if(m.startsWith('Tidak bisa merekam: '))m='Cannot record: '+m.slice(20);}
- baseNotify(m);}
-
-/* Titik enam */
-function closeQuick(){$('quick').style.display='none';}
-let dotsTimer=null,dotsLong=false;
-$('dotsBtn').addEventListener('pointerdown',e=>{dotsLong=false;
- try{$('dotsBtn').setPointerCapture(e.pointerId);}catch(err){}
- clearTimeout(dotsTimer);
- dotsTimer=setTimeout(()=>{dotsLong=true;closeQuick();showPanel('settings');vibrate(15);},550);});
-$('dotsBtn').addEventListener('pointerup',()=>{clearTimeout(dotsTimer);
- if(dotsLong||currentPanel)return;
- const q=$('quick');q.style.display=q.style.display==='block'?'none':'block';vibrate(10);});
-$('dotsBtn').addEventListener('pointercancel',()=>{clearTimeout(dotsTimer);dotsLong=true;});
+$('dotsBtn').onclick=()=>{if(currentPanel)return;const q=$('quick');
+ q.style.display=q.style.display==='block'?'none':'block';vibrate(10);};
 document.addEventListener('pointerdown',e=>{
- if($('quick').style.display==='block'&&!e.target.closest('#quick')&&!e.target.closest('#dotsBtn'))closeQuick();});
-
-/* Saklar */
-function switchSetting(id,key,cb){const el=$(id);el.onclick=()=>{
- settings[key]=!settings[key];el.classList.toggle('on',settings[key]);
- el.setAttribute('aria-checked',String(settings[key]));cb?.(settings[key]);vibrate(12);};}
-switchSetting('swGesture','gesture',v=>{if(v){handsRetry=0;startHands();}else{stopHands();gestureState='';}});
+ if($('quick').style.display==='block'&&!e.target.closest('#quick')&&!e.target.closest('#dotsBtn'))
+  $('quick').style.display='none';});
+$('qSettings').onclick=()=>showPanel('settings');
+$('guideBtn').onclick=()=>showPanel('guide');
+$('aboutBtn').onclick=()=>showPanel('about');
+function switchSetting(id,key,cb){const el=$(id);el.onclick=()=>{settings[key]=!settings[key];
+ el.classList.toggle('on',settings[key]);cb?.(settings[key]);vibrate(12);};}
+switchSetting('swGesture','gesture',v=>v?startHands():stopHands());
 switchSetting('swSave','save');switchSetting('swSound','sound');switchSetting('swVibrate','vibrate');
-switchSetting('swMirror','mirror',applyMirror);switchSetting('swSign','sign');
+switchSetting('swMirror','mirror',updateTransform);
 switchSetting('swGrid','grid',v=>$('grid').style.display=v?'block':'none');
 $('swLive').onclick=()=>setLive(!live);
 function setLive(v){live=v;$('swLive').classList.toggle('on',v);
- $('liveIcon').textContent=v?'◎':'⊘';$('indLive').textContent=v?'◎':'⊘';}
-setLive(true);
-
-/* Filter & eksposur */
-function cameraFilter(){
- const expo=100+(+$('exposure').value)*22;
+ $('liveSlash').style.display=v?'none':'block';$('indLive').textContent=v?'◎':'⊘';}
+function cameraFilter(){const expo=100+(+$('exposure').value)*22;
  const b=Math.max(10,Math.min(250,(+$('brightness').value)+expo-100+(night?12:0)));
- cam.style.filter=`brightness(${b}%) contrast(${$('contrast').value}%) `+
-  `saturate(${$('saturation').value}%) blur(${$('manualFocus').value/4}px) ${$('filter').value}`;}
-['brightness','contrast','saturation','filter','manualFocus','exposure']
- .forEach(id=>$(id).addEventListener('input',cameraFilter));
-$('iso').oninput=e=>{$('brightness').value=70+(+e.target.value/16);cameraFilter();};
-
-/* Panel titik enam */
-$('qFlash').onclick=async()=>{
- flashMode=(flashMode+1)%3;
- $('flashIcon').textContent=flashMode===0?'⊘':'⚡';
+ cam.style.filter=`brightness(${b}%) contrast(${$('contrast').value}%) saturate(${$('saturation').value}%) ${$('filter').value}`;}
+['brightness','contrast','saturation','filter','exposure'].forEach(id=>$(id).addEventListener('input',cameraFilter));
+$('qFlash').onclick=async()=>{flashMode=(flashMode+1)%3;
  $('flashBadge').style.display=flashMode===2?'grid':'none';
  $('indFlash').textContent=flashMode===0?'⊘':'⚡';
  const caps=currentTrack?.getCapabilities?.()||{};
  if(caps.torch)try{await currentTrack.applyConstraints({advanced:[{torch:flashMode===1}]});}catch(e){}
- notify(['Kilat: Mati','Kilat: Hidup','Kilat: Otomatis (tanpa sensor cahaya)'][flashMode]);};
+ notify(['Kilat: Mati','Kilat: Hidup','Kilat: Otomatis'][flashMode]);};
 $('qLive').onclick=()=>setLive(!live);
 $('qAspect').onclick=()=>{const list=['4:3','16:9','1:1','Penuh'];
  aspect=list[(list.indexOf(aspect)+1)%list.length];
- $('aspectIcon').textContent=aspect;notify('Aspek '+aspect);};
+ $('aspectIcon').textContent=aspect==='Penuh'?'FULL':aspect;notify('Aspek '+aspect);};
 $('qTimer').onclick=()=>{timerSec=timerSec===0?3:timerSec===3?10:0;
- $('timerIcon').textContent=timerSec?timerSec+'s':'⊘';
+ $('timerSlash').style.display=timerSec?'none':'block';
  notify(timerSec?'Timer '+timerSec+' detik':'Timer mati');};
-$('qExpo').onclick=()=>{const r=$('expoRow');
- r.style.display=r.style.display==='flex'?'none':'flex';};
-$('exposure').oninput=e=>{
- $('indEV').textContent=(+e.target.value).toFixed(1).replace('.',',');cameraFilter();};
-$('qFilter').onclick=()=>{const s=$('filter');
- s.selectedIndex=(s.selectedIndex+1)%s.options.length;cameraFilter();
- notify('Filter: '+s.options[s.selectedIndex].text);};
-$('qNight').onclick=()=>{night=!night;
- $('nightBadge').style.display=night?'none':'grid';
- $('indNight').style.opacity=night?1:.85;
+$('qExpo').onclick=()=>{const r=$('expoRow');r.style.display=r.style.display==='flex'?'none':'flex';};
+$('exposure').oninput=e=>{$('indEV').textContent=(+e.target.value).toFixed(1).replace('.',',');cameraFilter();};
+$('qFilter').onclick=()=>{const s=$('filter');s.selectedIndex=(s.selectedIndex+1)%s.options.length;
+ cameraFilter();notify('Filter: '+s.options[s.selectedIndex].text);};
+$('qNight').onclick=()=>{night=!night;$('nightBadge').style.display=night?'none':'grid';
  cameraFilter();notify(night?'Mode Malam hidup':'Mode Malam otomatis');};
-
-/* Kamera */
-function applyMirror(){updateCameraTransform();}
-function updateCameraTransform(){
- cam.style.transform=(facing==='user'&&settings.mirror?'scaleX(-1) ':'')+`scale(${zoom})`;}
-async function waitForCameraReady(video,timeout=9000){
- if(video.readyState>=2&&video.videoWidth)return true;
- return new Promise((resolve,reject)=>{let done=false;
-  const finish=(ok,err)=>{if(done)return;done=true;clearTimeout(timer);
-   video.removeEventListener('loadedmetadata',onReady);
-   video.removeEventListener('canplay',onReady);
-   ok?resolve(true):reject(err||new Error('Camera metadata timeout'));};
-  const onReady=()=>{if(video.videoWidth&&video.videoHeight)finish(true);};
-  const timer=setTimeout(()=>finish(false,new Error('Kamera tidak mengirim ukuran video')),timeout);
-  video.addEventListener('loadedmetadata',onReady);
-  video.addEventListener('canplay',onReady);onReady();});}
+function updateTransform(){
+ cam.style.transform=(facing==='user'&&settings.mirror?'scaleX(-1) ':'')+`scale(${Math.max(1,zoom)})`;}
 async function startCamera(){
- if(!navigator.mediaDevices?.getUserMedia){notify('Browser tidak mendukung kamera');return;}
- if(recording)await stopVideo();
- stopGestureLoop();
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;currentTrack=null;}
+ if(camBusy)return;camBusy=true;
+ if(!navigator.mediaDevices?.getUserMedia){notify('Browser tidak mendukung kamera');camBusy=false;return;}
+ if(recording)await stopVideo();stopGestureLoop();
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
  const w=+$('quality').value;
- try{
-  let next;
-  try{next=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:facing},width:{ideal:w},
-   height:{ideal:Math.round(w*9/16)},frameRate:{ideal:+$('fps').value}},audio:true});}
-  catch(e){next=await navigator.mediaDevices.getUserMedia(
-   {video:{facingMode:{ideal:facing}},audio:false});}
-  stream=next;cam.srcObject=stream;
-  await cam.play();await waitForCameraReady(cam);
+ try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},
+   width:{ideal:w},height:{ideal:Math.round(w*9/16)},frameRate:{ideal:+$('fps').value}},audio:true});}
+  catch(e){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});}
+  cam.srcObject=stream;await cam.play();
   currentTrack=stream.getVideoTracks()[0];
-  applyMirror();cameraFilter();updateCameraTransform();
+  updateTransform();cameraFilter();
   if(settings.gesture)startHands();
   notify('Kamera berhasil diaktifkan');
- }catch(e){
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-  currentTrack=null;
-  notify('Kamera gagal: '+(e?.message||'Periksa izin kamera dan HTTPS'));}}
-$('restartBtn').onclick=startCamera;
-$('quality').onchange=startCamera;$('fps').onchange=startCamera;
-$('flipBtn').onclick=async()=>{if(recording)await stopVideo();
- facing=facing==='environment'?'user':'environment';
- zoom=1;updateZoomButtons();await startCamera();};
-
-/* Zoom + dial */
-function applyZoom(){zoom=Math.max(.5,Math.min(5,zoom));updateCameraTransform();}
+ }catch(e){notify('Kamera gagal: '+(e?.message||'Periksa izin kamera'));}
+ camBusy=false;}
+$('restartBtn').onclick=startCamera;$('quality').onchange=startCamera;$('fps').onchange=startCamera;
+$('flipBtn').onclick=async()=>{if(camBusy)return;if(recording)await stopVideo();
+ facing=facing==='environment'?'user':'environment';zoom=1;updateZoomButtons();await startCamera();};
+/* Zoom */
 function updateZoomButtons(){document.querySelectorAll('[data-zoom]').forEach(b=>
  b.classList.toggle('active',Math.abs(+b.dataset.zoom-zoom)<.05));}
-document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
- zoom=+b.dataset.zoom;applyZoom();updateZoomButtons();vibrate(10);showDial();});
 const dial=$('zoomDial'),dctx=$('dialCanvas').getContext('2d');
-let dialTimer=null,dialDrag=false,dialStartX=0,dialStartZoom=1,zoomHold=null;
+let dialTimer=null,dialDrag=false,dialStartX=0,dialStartZoom=1;
 const zoomPos=z=>Math.log2(z/.5)/Math.log2(10);
-function drawDial(){
- const W=740,H=236,cx=W/2,cy=H+330,R=520,cur=zoomPos(zoom);
+function drawDial(){const W=740,H=236,cx=W/2,cy=H+330,R=520,cur=zoomPos(zoom);
  dctx.clearRect(0,0,W,H);
- for(let i=0;i<=100;i++){
-  const p=i/100,ang=(p-cur)*1.55-Math.PI/2;
+ for(let i=0;i<=100;i++){const p=i/100,ang=(p-cur)*1.55-Math.PI/2;
   if(ang<-Math.PI/2-.85||ang>-Math.PI/2+.85)continue;
   const big=i%10===0,len=big?34:18;
   dctx.strokeStyle=Math.abs(p-cur)<.006?'#ffd60a':'rgba(255,255,255,.85)';
@@ -457,83 +353,65 @@ function drawDial(){
   const x=cx+Math.cos(ang)*(R-72),y=cy+Math.sin(ang)*(R-72);
   dctx.textAlign='center';dctx.font='700 30px sans-serif';
   dctx.fillStyle=Math.abs(zoom-z)<.06?'#ffd60a':'#fff';dctx.fillText(t,x,y);
-  dctx.font='500 19px sans-serif';dctx.fillStyle='rgba(255,255,255,.75)';
-  dctx.fillText(mm,x,y+26);});
+  dctx.font='500 19px sans-serif';dctx.fillStyle='rgba(255,255,255,.75)';dctx.fillText(mm,x,y+26);});
  $('zoomVal').textContent=zoom.toFixed(1).replace('.',',')+'x';}
-function showDial(){dial.classList.add('show');drawDial();
- const f=$('focus');f.classList.add('big');f.style.display='block';
- f.style.left=(innerWidth/2-59)+'px';f.style.top=(innerHeight/2-59)+'px';
- clearTimeout(dialTimer);
- dialTimer=setTimeout(()=>{dial.classList.remove('show');
-  f.classList.remove('big');f.style.display='none';},1600);}
-function setZoom(z){zoom=Math.max(.5,Math.min(5,z));applyZoom();updateZoomButtons();drawDial();}
-dial.addEventListener('pointerdown',e=>{dialDrag=true;dialStartX=e.clientX;
- dialStartZoom=zoom;dial.setPointerCapture(e.pointerId);clearTimeout(dialTimer);});
-dial.addEventListener('pointermove',e=>{if(!dialDrag)return;
- setZoom(dialStartZoom*Math.pow(2,(e.clientX-dialStartX)/130));});
-dial.addEventListener('pointerup',()=>{dialDrag=false;showDial();vibrate(8);});
-dial.addEventListener('pointercancel',()=>{dialDrag=false;showDial();});
-document.querySelectorAll('[data-zoom]').forEach(b=>{
- b.addEventListener('pointerdown',()=>zoomHold=setTimeout(showDial,350));
- b.addEventListener('pointerup',()=>clearTimeout(zoomHold));
- b.addEventListener('pointercancel',()=>clearTimeout(zoomHold));});
-
-/* Cubit, geser, fokus */
+function showDial(){dial.classList.add('show');$('zoom').classList.add('hide');drawDial();
+ clearTimeout(dialTimer);dialTimer=setTimeout(hideDial,1800);}
+function hideDial(){dial.classList.remove('show');$('zoom').classList.remove('hide');}
+function setZoom(z){zoom=Math.max(.5,Math.min(5,z));updateTransform();updateZoomButtons();drawDial();}
+dial.addEventListener('pointerdown',e=>{dialDrag=true;dialStartX=e.clientX;dialStartZoom=zoom;
+ dial.setPointerCapture(e.pointerId);clearTimeout(dialTimer);});
+dial.addEventListener('pointermove',e=>{if(dialDrag)setZoom(dialStartZoom*Math.pow(2,(e.clientX-dialStartX)/130));});
+dial.addEventListener('pointerup',()=>{dialDrag=false;showDial();});
+document.querySelectorAll('[data-zoom]').forEach(b=>{let startY=0,swiped=false;
+ b.addEventListener('pointerdown',e=>{startY=e.clientY;swiped=false;
+  try{b.setPointerCapture(e.pointerId);}catch(err){}});
+ b.addEventListener('pointermove',e=>{if(!swiped&&startY-e.clientY>28){swiped=true;showDial();vibrate(10);}});
+ b.addEventListener('click',()=>{if(swiped){swiped=false;return;}setZoom(+b.dataset.zoom);vibrate(10);});});
+let pinchStart=0,pinchZoom=1,lastX=0,lastY=0;
 cam.addEventListener('touchstart',e=>{
- if(e.touches.length===1){lastTouchX=e.touches[0].clientX;lastTouchY=e.touches[0].clientY;}
- if(e.touches.length===2){pinchStart=Math.hypot(
-  e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  pinchZoom=zoom;}},{passive:true});
-cam.addEventListener('touchmove',e=>{
- if(e.touches.length===2&&pinchStart){const d=Math.hypot(
-  e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  zoom=Math.max(.5,Math.min(5,pinchZoom*d/pinchStart));
-  applyZoom();updateZoomButtons();showDial();}},{passive:true});
-cam.addEventListener('touchend',e=>{
- if(e.changedTouches.length!==1||pinchStart){pinchStart=0;return;}
- const t=e.changedTouches[0],dx=t.clientX-lastTouchX,dy=t.clientY-lastTouchY;
+ if(e.touches.length===1){lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;}
+ if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+  e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
+cam.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){
+ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ setZoom(pinchZoom*d/pinchStart);showDial();}},{passive:true});
+cam.addEventListener('touchend',e=>{if(e.changedTouches.length!==1||pinchStart){pinchStart=0;return;}
+ const t=e.changedTouches[0],dx=t.clientX-lastX,dy=t.clientY-lastY;
  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)setMode(modeIdx+(dx<0?1:-1));},{passive:true});
-cam.addEventListener('click',e=>{if(e.detail===0)return;
- const f=$('focus');f.classList.remove('big');f.style.display='block';
+cam.addEventListener('click',e=>{const f=$('focus');f.style.display='block';
  f.style.left=(e.clientX-32)+'px';f.style.top=(e.clientY-32)+'px';
- const caps=currentTrack?.getCapabilities?.()||{};
- if(caps.focusMode?.includes('single-shot'))
-  currentTrack.applyConstraints({advanced:[{focusMode:'single-shot'}]}).catch(()=>{});
  setTimeout(()=>f.style.display='none',1000);});
-
-/* Horizon */
-window.addEventListener('deviceorientation',e=>{if(e.gamma===null)return;
- const wrap=$('horizonWrap');
- if(Math.abs(e.gamma)>14){wrap.style.opacity=0;return;}
- wrap.style.opacity=1;$('horizonLine').style.transform=`rotate(${-e.gamma}deg)`;
- wrap.classList.toggle('level',Math.abs(e.gamma)<1.2);});
-
-/* Pil mode */
-const pill=$('modePill'),track=$('modeTrack'),ITEM=92;
-modes.forEach((m,i)=>{const b=document.createElement('button');
- b.className='mode';b.textContent=m;b.onclick=()=>{if(!dragMoved)setMode(i);};track.appendChild(b);});
+/* Mode + gelembung */
+const pill=$('modePill'),track=$('modeTrack'),bubble=$('modeBubble'),ITEM=92;
+modes.forEach((m,i)=>{const b=document.createElement('button');b.className='mode';b.textContent=m;
+ b.onclick=()=>{if(!dragMoved)setMode(i);};track.appendChild(b);});
 const trackX=i=>pill.clientWidth/2-ITEM/2-i*ITEM;
+let dragging=false,dragMoved=false,dragStart=0;
 function setMode(index,animate=true){
  if(recording&&index!==modeIdx){notify('Hentikan video terlebih dahulu');index=modeIdx;}
  if(timeLapseTimer&&index!==modeIdx)toggleTimeLapse();
  modeIdx=Math.max(0,Math.min(modes.length-1,index));
  [...track.children].forEach((el,i)=>el.classList.toggle('active',i===modeIdx));
- track.style.transition=animate?'transform .35s ease':'none';
+ track.style.transition=animate?'transform .5s cubic-bezier(.34,1.35,.4,1)':'none';
  track.style.transform=`translateX(${trackX(modeIdx)}px)`;
- $('hint').textContent='TAMA-ID • '+activeMode();vibrate(8);}
+ bubble.style.transform='translate(-50%,-50%) scaleX(1.12) scaleY(.94)';
+ setTimeout(()=>bubble.style.transform='translate(-50%,-50%) scale(1)',180);vibrate(8);}
 pill.addEventListener('pointerdown',e=>{dragging=true;dragMoved=false;dragStart=e.clientX;
- pill.setPointerCapture(e.pointerId);track.style.transition='none';});
-pill.addEventListener('pointermove',e=>{if(!dragging)return;
- const dx=e.clientX-dragStart;if(Math.abs(dx)>6)dragMoved=true;
- track.style.transform=`translateX(${trackX(modeIdx)+dx}px)`;});
+ pill.setPointerCapture(e.pointerId);track.style.transition='none';bubble.style.transition='none';});
+pill.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-dragStart;
+ if(Math.abs(dx)>6)dragMoved=true;
+ track.style.transform=`translateX(${trackX(modeIdx)+dx}px)`;
+ const s=1+Math.min(.28,Math.abs(dx)/420);
+ bubble.style.transform=`translate(-50%,-50%) scaleX(${s}) scaleY(${Math.min(1,2-s)})`;
+ const near=Math.max(0,Math.min(modes.length-1,Math.round(modeIdx-dx/ITEM)));
+ [...track.children].forEach((el,j)=>el.classList.toggle('active',j===near));});
 pill.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;
+ bubble.style.transition='transform .45s cubic-bezier(.34,1.6,.4,1)';
  setMode(dragMoved?Math.round(modeIdx-(e.clientX-dragStart)/ITEM):modeIdx);});
-pill.addEventListener('pointercancel',()=>{dragging=false;setMode(modeIdx);});
 window.addEventListener('resize',()=>setMode(modeIdx,false));
-
-/* Galeri permanen */
-function openDB(){return new Promise((res,rej)=>{
- const r=indexedDB.open('TamaNeoCameraDB',2);
+/* Galeri */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('TamaNeoCameraDB',2);
  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('media'))
   r.result.createObjectStore('media',{keyPath:'id',autoIncrement:true});};
  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -541,174 +419,155 @@ async function dbOp(mode,cb){if(!db)db=await openDB();
  return new Promise((res,rej)=>{const tx=db.transaction('media',mode);
   const req=cb(tx.objectStore('media'));let result;
   if(req){req.onsuccess=()=>result=req.result;req.onerror=()=>rej(req.error);}
-  tx.oncomplete=()=>res(result);tx.onerror=()=>rej(tx.error);
-  tx.onabort=()=>rej(tx.error||new Error('Transaksi dibatalkan'));});}
+  tx.oncomplete=()=>res(result);tx.onerror=()=>rej(tx.error);});}
 async function addMedia(blob,type,liveBlob=null){
- if(!blob?.size){notify('Media kosong, tidak bisa disimpan');return null;}
+ if(!blob?.size){notify('Media kosong');return null;}
  let id;try{id=await dbOp('readwrite',s=>s.add({type,blob,liveBlob,date:Date.now()}));}
- catch(e){notify('Gagal menyimpan media: '+e.message);return null;}
- const item={id,type,blob,liveBlob,url:URL.createObjectURL(blob),date:Date.now()};
+ catch(e){notify('Gagal menyimpan');return null;}
+ const item={id,type,blob,liveBlob,url:URL.createObjectURL(blob)};
  items.unshift(item);$('thumb').src=item.url;
- if(settings.save)downloadItem(item);
- renderGallery();return item;}
-async function refreshGallery(){try{
- const records=await dbOp('readonly',s=>s.getAll());
+ if(settings.save)downloadItem(item);renderGallery();return item;}
+async function refreshGallery(){try{const rec=await dbOp('readonly',s=>s.getAll());
  items.forEach(x=>x.url&&URL.revokeObjectURL(x.url));
- items=records.sort((a,b)=>b.date-a.date).map(r=>({...r,url:URL.createObjectURL(r.blob)}));
- if(items.length)$('thumb').src=items[0].url;else $('thumb').removeAttribute('src');
- renderGallery();}catch(e){notify('Galeri gagal dimuat');}}
-function renderGallery(){const g=$('galleryGrid');if(!g)return;g.innerHTML='';
+ items=rec.sort((a,b)=>b.date-a.date).map(r=>({...r,url:URL.createObjectURL(r.blob)}));
+ if(items.length)$('thumb').src=items[0].url;renderGallery();}
+ catch(e){notify('Galeri gagal dimuat');}}
+function renderGallery(){const g=$('galleryGrid');g.innerHTML='';
  $('empty').style.display=items.length?'none':'block';
  $('galleryCount').textContent=items.length+' Media';
  items.forEach(item=>{const el=document.createElement(item.type==='video'?'video':'img');
-  el.src=item.url;el.muted=true;el.playsInline=true;el.preload='metadata';
-  if(item.type==='video')el.addEventListener('loadedmetadata',()=>{
-   try{el.currentTime=Math.min(.15,Math.max(0,el.duration/10));}catch(e){}},{once:true});
+  el.src=item.url;el.muted=true;el.playsInline=true;
   el.onclick=()=>openViewer(item.id);g.appendChild(el);});}
 $('thumb').onclick=async()=>{await refreshGallery();showPanel('gallery');};
-function downloadItem(item){if(!item)return;
- const url=URL.createObjectURL(item.blob),a=document.createElement('a');
+function downloadItem(item){const url=URL.createObjectURL(item.blob),a=document.createElement('a');
  a.href=url;a.download='TamaNeoCamera_'+Date.now()+'.'+
   (item.type==='video'?(item.blob.type.includes('mp4')?'mp4':'webm'):'jpg');
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),3000);}
-
-/* Foto */
-function shutterSound(){if(!settings.sound)return;try{
- const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();
- o.frequency.value=950;g.gain.value=.035;o.connect(g);g.connect(ctx.destination);
- o.start();o.stop(ctx.currentTime+.055);o.onended=()=>ctx.close();}catch(e){}}
-function getCrop(sw,sh,ratio,z=1){let cw=sw,ch=sh;
+/* Foto bersih */
+function shutterSound(){if(!settings.sound)return;try{const ctx=new AudioContext(),
+ o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=950;g.gain.value=.035;
+ o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.055);
+ o.onended=()=>ctx.close();}catch(e){}}
+function getCrop(sw,sh,ratio,z){let cw=sw,ch=sh;
  if(sw/sh>ratio)cw=sh*ratio;else ch=sw/ratio;
- cw/=z;ch/=z;return{x:(sw-cw)/2,y:(sh-ch)/2,w:cw,h:ch};}
+ const zz=Math.max(1,z);cw/=zz;ch/=zz;
+ return{x:(sw-cw)/2,y:(sh-ch)/2,w:cw,h:ch};}
 async function capturePhoto(skipLive=false){
  if(!cam.videoWidth){notify('Kamera belum siap');return;}
- if(recording){notify('Hentikan video sebelum mengambil foto');return;}
+ if(recording){notify('Hentikan video dulu');return;}
  shutterSound();vibrate(25);
- if(flashMode>0){$('flashFx').style.opacity='.9';
-  setTimeout(()=>$('flashFx').style.opacity='0',100);}
- const sW=cam.videoWidth,sH=cam.videoHeight;
+ if(flashMode>0){$('flashFx').style.opacity='.9';setTimeout(()=>$('flashFx').style.opacity='0',100);}
  let ratio=aspect==='4:3'?4/3:aspect==='16:9'?16/9:aspect==='1:1'?1:innerWidth/innerHeight;
  if(activeMode()==='PANO')ratio=2.2;
- const crop=getCrop(sW,sH,ratio,zoom);
+ const crop=getCrop(cam.videoWidth,cam.videoHeight,ratio,zoom);
  const scale=Math.min(1,3840/Math.max(crop.w,crop.h));
- const outW=Math.max(1,Math.round(crop.w*scale)),outH=Math.max(1,Math.round(crop.h*scale));
+ const outW=Math.round(crop.w*scale),outH=Math.round(crop.h*scale);
  const canvas=document.createElement('canvas');canvas.width=outW;canvas.height=outH;
- const ctx=canvas.getContext('2d');
- if(!ctx){notify('Perangkat tidak mendukung pemrosesan foto');return;}
- ctx.save();
+ const ctx=canvas.getContext('2d');ctx.save();
  if(facing==='user'&&settings.mirror){ctx.translate(outW,0);ctx.scale(-1,1);}
  ctx.filter=cam.style.filter||'none';
- ctx.drawImage(cam,crop.x,crop.y,crop.w,crop.h,0,0,outW,outH);
- ctx.restore();
- if(settings.sign){ctx.font=`${Math.max(18,outW/45)}px sans-serif`;
-  ctx.fillStyle='rgba(255,255,255,.9)';ctx.shadowColor='#000';ctx.shadowBlur=5;
-  ctx.fillText('TamaNeoCamera • Tama-ID',24,outH-28);}
- canvas.toBlob(async blob=>{if(!blob){notify('Gagal membuat foto');return;}
+ ctx.drawImage(cam,crop.x,crop.y,crop.w,crop.h,0,0,outW,outH);ctx.restore();
+ canvas.toBlob(async blob=>{if(!blob)return;
   let liveBlob=null;
-  if(!skipLive&&live&&(activeMode()==='FOTO'||activeMode()==='POTRET'))
-   liveBlob=await recordLiveClip();
+  if(!skipLive&&live&&['FOTO','POTRET'].includes(activeMode()))liveBlob=await recordLiveClip();
   if(await addMedia(blob,'photo',liveBlob))notify('Foto berhasil disimpan');
  },'image/jpeg',.95);}
-function getVideoMime(){if(!window.MediaRecorder)return '';
- return ['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+function getMime(){if(!window.MediaRecorder)return '';
+ return ['video/mp4','video/webm;codecs=vp9','video/webm']
   .find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';}
 function recordLiveClip(){return new Promise(resolve=>{
  if(!stream||!window.MediaRecorder||recording){resolve(null);return;}
- const parts=[];let settled=false;
- const finish=v=>{if(settled)return;settled=true;resolve(v);};
- try{const mime=getVideoMime();
-  const r=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+ const parts=[];let done=false;const fin=v=>{if(!done){done=true;resolve(v);}};
+ try{const mime=getMime(),r=new MediaRecorder(stream,mime?{mimeType:mime}:{});
   r.ondataavailable=e=>{if(e.data?.size)parts.push(e.data);};
-  r.onerror=()=>finish(null);
-  r.onstop=()=>finish(parts.length?new Blob(parts,{type:r.mimeType||'video/webm'}):null);
-  r.start();
-  setTimeout(()=>{try{if(r.state!=='inactive')r.stop();}catch(e){finish(null);}},1800);
- }catch(e){finish(null);}});}
-
-/* Video */
-function startVideo(){if(!stream||recording)return;
- if(!window.MediaRecorder){notify('Perekaman tidak didukung browser');return;}
- const videoChunks=[];
- try{const mime=getVideoMime();
-  const active=new MediaRecorder(stream,mime?{mimeType:mime}:{});recorder=active;
-  active.ondataavailable=e=>{if(e.data?.size)videoChunks.push(e.data);};
-  active.onerror=()=>{recording=false;$('shutter').classList.remove('recording');
-   notify('Terjadi kesalahan video');};
-  active.onstop=async()=>{
-   const type=active.mimeType||videoChunks[0]?.type||'video/webm';
-   if(videoChunks.length){
-    const saved=await addMedia(new Blob(videoChunks,{type}),'video');
-    if(saved)notify('Video tersimpan');}
-   if(recorder===active)recorder=null;};
-  active.start(500);recording=true;
+  r.onerror=()=>fin(null);
+  r.onstop=()=>fin(parts.length?new Blob(parts,{type:r.mimeType||'video/webm'}):null);
+  r.start();setTimeout(()=>{try{r.state!=='inactive'&&r.stop();}catch(e){fin(null);}},1800);
+ }catch(e){fin(null);}});}
+/* Video lewat canvas */
+let recCanvas=null,recCtx=null,recRaf=0;
+function drawRecFrame(){if(!recording)return;
+ const crop=getCrop(cam.videoWidth,cam.videoHeight,16/9,zoom);
+ recCtx.save();
+ if(facing==='user'&&settings.mirror){recCtx.translate(recCanvas.width,0);recCtx.scale(-1,1);}
+ recCtx.filter=cam.style.filter||'none';
+ recCtx.drawImage(cam,crop.x,crop.y,crop.w,crop.h,0,0,recCanvas.width,recCanvas.height);
+ recCtx.restore();recRaf=requestAnimationFrame(drawRecFrame);}
+function startVideo(){if(!stream||recording||!cam.videoWidth)return;
+ if(!window.MediaRecorder){notify('Perekaman tidak didukung');return;}
+ recCanvas=document.createElement('canvas');
+ recCanvas.width=1280;recCanvas.height=720;recCtx=recCanvas.getContext('2d');
+ const canvasStream=recCanvas.captureStream(30);
+ stream.getAudioTracks().forEach(t=>canvasStream.addTrack(t));
+ const chunks=[];
+ try{const mime=getMime();
+  recorder=new MediaRecorder(canvasStream,mime?{mimeType:mime}:{});
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+  recorder.onerror=()=>{recording=false;cancelAnimationFrame(recRaf);
+   $('shutter').classList.remove('recording');notify('Terjadi kesalahan video');};
+  recorder.onstop=async()=>{cancelAnimationFrame(recRaf);
+   if(chunks.length&&await addMedia(new Blob(chunks,{type:recorder.mimeType||'video/webm'}),'video'))
+    notify('Video tersimpan');};
+  recording=true;drawRecFrame();recorder.start(500);
   $('shutter').classList.add('recording');notify('● REC');
- }catch(e){recording=false;recorder=null;
-  $('shutter').classList.remove('recording');
-  notify('Tidak bisa merekam: '+e.message);}}
-function stopVideo(){
- if(!recording||!recorder)return Promise.resolve();
- const active=recorder;recording=false;
- $('shutter').classList.remove('recording');notify('Menyimpan video...');
- return new Promise(resolve=>{
-  const prev=active.onstop;
-  active.onstop=async()=>{try{await prev?.call(active);}finally{resolve();}};
-  try{if(active.state!=='inactive')active.stop();else resolve();}
-  catch(e){resolve();}});}
-function toggleTimeLapse(){
- if(timeLapseTimer){clearInterval(timeLapseTimer);timeLapseTimer=null;
+ }catch(e){recording=false;notify('Tidak bisa merekam: '+e.message);}}
+function stopVideo(){if(!recording||!recorder)return Promise.resolve();
+ recording=false;$('shutter').classList.remove('recording');notify('Menyimpan video...');
+ return new Promise(res=>{const prev=recorder.onstop;
+  recorder.onstop=async()=>{try{await prev?.();}finally{res();}};
+  try{recorder.state!=='inactive'?recorder.stop():res();}catch(e){res();}});}
+function toggleTimeLapse(){if(timeLapseTimer){clearInterval(timeLapseTimer);timeLapseTimer=null;
   notify('Time-Lapse dihentikan');return;}
  capturePhoto(true);
  timeLapseTimer=setInterval(()=>{if(!document.hidden&&!recording)capturePhoto(true);},2000);
  notify('Time-Lapse aktif');}
-let countdownTimer=null;
-function cancelCountdown(){
- if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
- countdownActive=false;}
-function countdownThen(sec,cb){if(countdownActive)return;countdownActive=true;
- let s=sec;notify((currentLang==='en'?'Photo in ':'Foto dalam ')+s);
+function countdownThen(sec,cb){if(countdownActive)return;countdownActive=true;let s=sec;
+ notify('Foto dalam '+s);
  countdownTimer=setInterval(()=>{s--;
-  if(s<=0){clearInterval(countdownTimer);countdownTimer=null;countdownActive=false;cb();}
-  else notify((currentLang==='en'?'Photo in ':'Foto dalam ')+s);},1000);}
-
-/* Shutter + Burst */
+  if(s<=0){clearInterval(countdownTimer);countdownActive=false;cb();}
+  else notify('Foto dalam '+s);},1000);}
+/* Siri perintah suara */
+function siriListen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){notify('Perintah suara tidak didukung browser ini');return;}
+ const r=new SR();r.lang=$('lang').value==='en'?'en-US':'id-ID';r.interimResults=false;
+ notify('Siri mendengarkan... bilang: foto, video, atau timer');
+ r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();
+  if(t.includes('video')){setMode(1);startVideo();}
+  else if(t.includes('timer'))countdownThen(3,()=>capturePhoto());
+  else if(t.includes('foto')||t.includes('photo')){setMode(3);capturePhoto();}
+  else notify('Siri dengar: "'+t+'"');};
+ r.onerror=()=>notify('Siri tidak dengar, coba lagi');
+ r.start();}
+/* Shutter, Burst langsung jepret */
 $('shutter').addEventListener('pointerdown',e=>{e.preventDefault();longPressed=false;
- try{$('shutter').setPointerCapture(e.pointerId);}catch(err){}
- pressTimer=setTimeout(()=>{if(activeMode()==='FOTO'&&!recording){
-  longPressed=true;burstTimer=setInterval(()=>capturePhoto(true),450);
-  notify('Burst Mode');}},550);});
-$('shutter').addEventListener('pointerup',()=>{
- clearTimeout(pressTimer);
+ pressTimer=setTimeout(()=>{if(activeMode()==='FOTO'&&!recording){longPressed=true;
+  capturePhoto(true);burstTimer=setInterval(()=>capturePhoto(true),450);notify('Burst Mode');}},550);});
+$('shutter').addEventListener('pointerup',()=>{clearTimeout(pressTimer);
  if(burstTimer){clearInterval(burstTimer);burstTimer=null;return;}
- if(longPressed)return;
- const m=activeMode();
+ if(longPressed)return;const m=activeMode();
  if(['VIDEO','CINEMATIC','SLO-MO'].includes(m))recording?stopVideo():startVideo();
  else if(m==='TIME-LAPSE')toggleTimeLapse();
+ else if(m==='SIRI')siriListen();
  else if(timerSec)countdownThen(timerSec,()=>capturePhoto());
  else capturePhoto();});
-$('shutter').addEventListener('pointercancel',()=>{
- clearTimeout(pressTimer);longPressed=true;
+$('shutter').addEventListener('pointercancel',()=>{clearTimeout(pressTimer);longPressed=true;
  if(burstTimer){clearInterval(burstTimer);burstTimer=null;}});
-$('shutter').addEventListener('pointerleave',()=>{
- clearTimeout(pressTimer);
- if(burstTimer){clearInterval(burstTimer);burstTimer=null;}});
-
 /* Viewer */
 let viewerLiveUrl=null;
-function openViewer(id){const item=items.find(x=>x.id===id);if(!item)return;
- currentItem=item;const box=$('viewerMedia');box.innerHTML='';
- if(item.type==='video'){const v=document.createElement('video');
-  v.src=item.url;v.controls=true;v.playsInline=true;v.loop=true;box.appendChild(v);}
+function openViewer(id){const item=items.find(x=>x.id===id);if(!item)return;currentItem=item;
+ const box=$('viewerMedia');box.innerHTML='';
+ if(item.type==='video'){const v=document.createElement('video');v.src=item.url;
+  v.controls=true;v.playsInline=true;v.loop=true;box.appendChild(v);}
  else{const im=document.createElement('img');im.src=item.url;box.appendChild(im);
-  if(item.liveBlob){let t;
-   im.onpointerdown=()=>t=setTimeout(()=>{const v=document.createElement('video');
-    viewerLiveUrl=URL.createObjectURL(item.liveBlob);v.src=viewerLiveUrl;
-    v.controls=true;v.loop=true;v.playsInline=true;
+  if(item.liveBlob){let t;im.onpointerdown=()=>t=setTimeout(()=>{
+    const v=document.createElement('video');viewerLiveUrl=URL.createObjectURL(item.liveBlob);
+    v.src=viewerLiveUrl;v.controls=true;v.loop=true;v.playsInline=true;
     box.innerHTML='';box.appendChild(v);v.play().catch(()=>{});},400);
-   im.onpointerup=()=>clearTimeout(t);im.onpointercancel=()=>clearTimeout(t);}}
+   im.onpointerup=()=>clearTimeout(t);}}
  $('viewer').style.display='flex';}
-function closeViewer(){$('viewer').style.display='none';
- $('viewerMedia').innerHTML='';currentItem=null;
+function closeViewer(){$('viewer').style.display='none';$('viewerMedia').innerHTML='';currentItem=null;
  if(viewerLiveUrl){URL.revokeObjectURL(viewerLiveUrl);viewerLiveUrl=null;}}
 $('viewerClose').onclick=closeViewer;
 $('viewerSave').onclick=()=>currentItem&&downloadItem(currentItem);
@@ -716,83 +575,49 @@ $('viewerShare').onclick=async()=>{if(!currentItem)return;try{
  const ext=currentItem.type==='video'?(currentItem.blob.type.includes('mp4')?'mp4':'webm'):'jpg';
  const file=new File([currentItem.blob],'TamaNeoCamera.'+ext,{type:currentItem.blob.type});
  if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
- else downloadItem(currentItem);
- }catch(e){if(e.name!=='AbortError')downloadItem(currentItem);}};
-$('viewerDelete').onclick=async()=>{if(!currentItem)return;
- if(!confirm('Hapus media ini secara permanen?'))return;
- try{await dbOp('readwrite',s=>s.delete(currentItem.id));
-  closeViewer();await refreshGallery();notify('Media dihapus');
- }catch(e){notify('Gagal menghapus media');}};
-
-/* Gestur */
+ else downloadItem(currentItem);}catch(e){if(e.name!=='AbortError')downloadItem(currentItem);}};
+$('viewerDelete').onclick=async()=>{if(!currentItem||!confirm('Hapus media ini?'))return;
+ await dbOp('readwrite',s=>s.delete(currentItem.id));closeViewer();await refreshGallery();
+ notify('Media dihapus');};
+/* Gestur per tangan */
+let hands=null,handsBusy=false,gestureLoop=false,handsRaf=0,gestureState='',gestureSince=0,gestureCooldown=0;
 function countFingers(lm){let n=0;
  [8,12,16,20].forEach((tip,i)=>{if(lm[tip].y<lm[[6,10,14,18][i]].y)n++;});
- if(Math.abs(lm[4].x-lm[17].x)>Math.abs(lm[3].x-lm[17].x)+.025)n++;
- return n;}
-function handleGesture(total){
- if(!settings.gesture||countdownActive)return;
+ if(Math.abs(lm[4].x-lm[17].x)>Math.abs(lm[3].x-lm[17].x)+.025)n++;return n;}
+function handleGesture(total){if(!settings.gesture||countdownActive)return;
  const now=Date.now();if(now<gestureCooldown)return;
- if(total===0){
-  if(gestureState!=='FIST'){gestureState='FIST';gestureSince=now;return;}
-  if(recording&&now-gestureSince>1100){stopVideo();gestureCooldown=now+2000;gestureState='';}
-  return;}
- const key=String(total);
- if(key!==gestureState){gestureState=key;gestureSince=now;return;}
+ if(total===0){if(gestureState!=='FIST'){gestureState='FIST';gestureSince=now;return;}
+  if(recording&&now-gestureSince>1100){stopVideo();gestureCooldown=now+2000;gestureState='';}return;}
+ if(String(total)!==gestureState){gestureState=String(total);gestureSince=now;return;}
  const held=now-gestureSince;
  if(total===2&&held>2000&&!recording){startVideo();gestureCooldown=now+3000;gestureState='';return;}
  const timers={1:1,3:3,5:5,10:10};
  if(timers[total]&&held>1200){gestureCooldown=now+5000;gestureState='';
   countdownThen(timers[total],()=>capturePhoto());}}
-let handsRaf=0,handsRetryTimer=null;
-function stopGestureLoop(){gestureLoop=false;
- if(handsRaf)cancelAnimationFrame(handsRaf);handsRaf=0;handsBusy=false;
- if(handsRetryTimer){clearTimeout(handsRetryTimer);handsRetryTimer=null;}}
-async function stopHands(){stopGestureLoop();
- if(hands){try{await hands.close();}catch(e){}hands=null;}}
-async function startHands(){
- if(!settings.gesture||!stream)return;
- if(hands){if(!gestureLoop)runHandsLoop();return;}
- if(typeof Hands==='undefined'){
-  if(handsRetry<5){handsRetry++;
-   if(!handsRetryTimer)handsRetryTimer=setTimeout(()=>{
-    handsRetryTimer=null;startHands();},1500);}
-  else notify('Gestur gagal dimuat, cek koneksi');
-  return;}
- try{
-  hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});
-  hands.setOptions({maxNumHands:2,modelComplexity:0,
-   minDetectionConfidence:.7,minTrackingConfidence:.7});
-  hands.onResults(r=>{if(!settings.gesture)return;
-   if(!r.multiHandLandmarks?.length){gestureState='';return;}
-   let total=0;r.multiHandLandmarks.forEach(lm=>total+=countFingers(lm));
-   handleGesture(total);});
-  runHandsLoop();
- }catch(e){hands=null;notify('Gestur gagal dimuat');}}
-function runHandsLoop(){
- if(gestureLoop||!settings.gesture||!hands)return;gestureLoop=true;
- const loop=async()=>{
-  if(!gestureLoop||!settings.gesture||!stream||!hands){stopGestureLoop();return;}
+function stopGestureLoop(){gestureLoop=false;if(handsRaf)cancelAnimationFrame(handsRaf);handsBusy=false;}
+async function stopHands(){stopGestureLoop();if(hands){try{await hands.close();}catch(e){}hands=null;}}
+function startHands(){if(!settings.gesture||!stream)return;
+ if(hands){runHandsLoop();return;}
+ if(typeof Hands==='undefined'){notify('Gestur gagal dimuat, cek koneksi');return;}
+ try{hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});
+  hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.7,minTrackingConfidence:.7});
+  hands.onResults(r=>{if(!r.multiHandLandmarks?.length){gestureState='';return;}
+   const per=r.multiHandLandmarks.map(countFingers);
+   if(per.length===2&&per[0]===5&&per[1]===5)handleGesture(10);
+   else if(per.length===2&&per[0]===0&&per[1]===0)handleGesture(0);
+   else if(per.length===1)handleGesture(per[0]);});
+  runHandsLoop();}catch(e){hands=null;}}
+function runHandsLoop(){if(gestureLoop||!hands)return;gestureLoop=true;
+ const loop=async()=>{if(!gestureLoop||!settings.gesture||!stream){stopGestureLoop();return;}
   if(cam.readyState>=2&&!handsBusy){handsBusy=true;
-   try{await hands.send({image:cam});}catch(e){}finally{handsBusy=false;}}
+   try{await hands.send({image:cam});}catch(e){}handsBusy=false;}
   if(gestureLoop)handsRaf=requestAnimationFrame(loop);};
  handsRaf=requestAnimationFrame(loop);}
-
-$('guideBtn').onclick=()=>showPanel('guide');
-$('aboutBtn').onclick=()=>showPanel('about');
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){
-  if(recording)stopVideo();
-  if(timeLapseTimer)toggleTimeLapse();
-  cancelCountdown();stopGestureLoop();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){
+ if(recording)stopVideo();stopGestureLoop();}
  else if(settings.gesture&&stream)startHands();});
-window.addEventListener('pagehide',()=>{
- if(recording)stopVideo();cancelCountdown();stopGestureLoop();
- if(stream)stream.getTracks().forEach(t=>t.stop());});
-
-/* Mulai */
-(async()=>{setMode(2,false);setLive(true);
- try{db=await openDB();await refreshGallery();}
- catch(e){notify('Penyimpanan lokal tidak tersedia');}
+(async()=>{applyLang();setMode(3,false);setLive(true);
+ try{db=await openDB();await refreshGallery();}catch(e){notify('Penyimpanan lokal tidak tersedia');}
  await startCamera();})();
 </script>
 </body>
