@@ -18,14 +18,14 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
 body{background:#000;color:#fff;height:100dvh;overflow:hidden;user-select:none}
 button{color:#fff;border:0;background:none;cursor:pointer}
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;touch-action:pan-y}
+#cam{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:0;touch-action:pan-y;transition:height .35s ease,top .35s ease}
 .glass{background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 42%,rgba(150,225,255,.16) 78%,rgba(255,255,255,.20));border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(22px) saturate(210%) brightness(1.18);-webkit-backdrop-filter:blur(22px) saturate(210%) brightness(1.18);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -14px 24px rgba(255,255,255,.14),0 10px 34px rgba(0,0,0,.38)}
 #grid{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;background:linear-gradient(to right,transparent 33.2%,#ffffff55 33.3%,transparent 33.5%,transparent 66.5%,#ffffff55 66.7%,transparent 66.9%),linear-gradient(to bottom,transparent 33.2%,#ffffff55 33.3%,transparent 33.5%,transparent 66.5%,#ffffff55 66.7%,transparent 66.9%)}
 #indicators{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:0;right:0;z-index:9;display:flex;justify-content:center;gap:22px}
 #indicators button{font-size:18px;padding:8px 10px;text-shadow:0 1px 6px #000}
 #indicators .ev{text-align:center;font-size:14px;font-weight:600;line-height:1.05}
 #indicators .ev small{display:block;font-size:9px;letter-spacing:1px}
-#indFlash{color:var(--yellow)}
+#indFlash{color:#fff}
 #status{position:fixed;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:30px;font-size:12px;white-space:nowrap;z-index:70;display:none}
 #zoom{position:fixed;bottom:calc(196px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:8;transition:opacity .2s}
 #zoom.hide{opacity:0;pointer-events:none}
@@ -122,7 +122,7 @@ button{color:#fff;border:0;background:none;cursor:pointer}
 <div id="modePill" class="glass"><div id="modeBubble"></div><div id="modeTrack"></div></div>
 <div id="quick"><div class="grab"></div><div class="qgrid">
 <div class="qitem" id="qFlash"><button>
-<svg viewBox="0 0 24 24" fill="#ffd60a"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+<svg id="flashSvg" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/><line id="flashSlash" x1="3" y1="21" x2="21" y2="3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
 <span class="badge" id="flashBadge" style="display:none">A</span></button><span>Kilat</span></div>
 <div class="qitem" id="qLive"><button>
 <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="3.2"/><line id="liveSlash" x1="4" y1="20" x2="20" y2="4" style="display:none"/></svg></button><span>Live</span></div>
@@ -249,13 +249,20 @@ function cameraFilter(){const expo=100+(+$('exposure').value)*22;
 const b=Math.max(10,Math.min(250,(+$('brightness').value)+expo-100+(night?12:0)));
 cam.style.filter=`brightness(${b}%) contrast(${$('contrast').value}%) saturate(${$('saturation').value}%) ${$('filter').value}`;}
 ['brightness','contrast','saturation','filter','exposure'].forEach(id=>$(id).addEventListener('input',cameraFilter));
-async function setFlash(v){flashMode=v;
+async function setFlash(v,quiet=false){flashMode=v;
 $('flashBadge').style.display=v===2?'grid':'none';
-$('indFlash').textContent=v===0?'⊘':'⚡';
+$('flashSlash').style.display=v===0?'block':'none';
+$('flashSvg').setAttribute('fill',v===0?'#fff':'#ffd60a');
+$('indFlash').textContent=v===0?'⚡̸':'⚡';
+$('indFlash').style.color=v===0?'#fff':'var(--yellow)';
 const caps=currentTrack?.getCapabilities?.()||{};
 if(caps.torch)try{await currentTrack.applyConstraints({advanced:[{torch:v===1}]});}catch(e){}
-notify(['Kilat: Mati','Kilat: Hidup','Kilat: Otomatis'][v]);}
-function setAspect(v){aspect=v;$('aspectIcon').textContent=v==='Penuh'?'FULL':v;notify('Aspek '+v);}
+if(!quiet)notify(['Kilat: Mati','Kilat: Hidup','Kilat: Otomatis'][v]);}
+function applyAspect(){if(aspect==='Penuh'){cam.style.height='100%';cam.style.top='0';return;}
+const h=innerWidth*(aspect==='4:3'?4/3:aspect==='16:9'?16/9:1);
+cam.style.height=h+'px';
+cam.style.top=Math.max(0,(innerHeight-h)/2-46)+'px';}
+function setAspect(v){aspect=v;$('aspectIcon').textContent=v==='Penuh'?'FULL':v;applyAspect();notify('Aspek '+v);}
 function setTimer(v){timerSec=v;$('timerSlash').style.display=v?'none':'block';
 notify(v?'Timer '+v+' detik':'Timer mati');}
 function setNight(v){night=v;$('nightBadge').style.display=v?'none':'grid';
@@ -403,7 +410,7 @@ const near=Math.max(0,Math.min(modes.length-1,Math.round(modeIdx-dx/ITEM)));
 pill.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;
 bubble.style.transition='transform .45s cubic-bezier(.34,1.6,.4,1)';
 setMode(dragMoved?Math.round(modeIdx-(e.clientX-dragStart)/ITEM):modeIdx);});
-window.addEventListener('resize',()=>setMode(modeIdx,false));
+window.addEventListener('resize',()=>{setMode(modeIdx,false);applyAspect();});
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('TamaNeoCameraDB',2);
 r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('media'))r.result.createObjectStore('media',{keyPath:'id',autoIncrement:true});};
 r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -446,7 +453,7 @@ if(!cam.videoWidth){notify('Kamera belum siap');return;}
 if(recording){notify('Hentikan video dulu');return;}
 shutterSound();vibrate(25);
 if(flashMode>0){$('flashFx').style.opacity='.9';setTimeout(()=>$('flashFx').style.opacity='0',100);}
-let ratio=aspect==='4:3'?4/3:aspect==='16:9'?16/9:aspect==='1:1'?1:innerWidth/innerHeight;
+let ratio=aspect==='4:3'?3/4:aspect==='16:9'?9/16:aspect==='1:1'?1:innerWidth/innerHeight;
 if(activeMode()==='PANO')ratio=2.2;
 const crop=getCrop(cam.videoWidth,cam.videoHeight,ratio,zoom);
 const scale=Math.min(1,3840/Math.max(crop.w,crop.h));
@@ -594,7 +601,7 @@ if(recording)stopVideo();stopGestureLoop();}
 else if(settings.gesture&&stream)startHands();});
 if('serviceWorker' in navigator){
 window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
-(async()=>{applyLang();setMode(3,false);setLive(true);
+(async()=>{applyLang();setMode(3,false);setLive(true);applyAspect();setFlash(0,true);
 try{db=await openDB();await refreshGallery();}catch(e){notify('Penyimpanan lokal tidak tersedia');}
 await startCamera();})();
 </script>
