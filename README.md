@@ -1,59 +1,87 @@
- <div align="center">
+# 📸 TamaNeoCamera V3.3
+### Advanced Web Camera Experience — by Tama-ID
 
-# 📸 TamaNeoCamera
+<p align="center">
+  <strong>Modern Camera • Liquid Glass UI • Smart Gesture Control</strong>
+</p>
 
-### PROFESSIONAL CAMERA SYSTEM V2.0
-
-**Next Generation Web Camera Experience**
-
-Liquid Glass • Smart Gesture • HD Capture • Local Gallery
-
-[![Version](https://img.shields.io/badge/VERSION-2.0-00C8FF?style=for-the-badge)](https://github.com/rhmdprtma/TamaNeoCamera)
-[![Platform](https://img.shields.io/badge/PLATFORM-WEB-8A5CF6?style=for-the-badge)](https://github.com/rhmdprtma/TamaNeoCamera)
-[![Developer](https://img.shields.io/badge/DEVELOPER-TAMA--ID-00D68F?style=for-the-badge)](https://github.com/rhmdprtma)
-
-**Created by Rahmad Pratama (Tama-ID)**
-
-**Partner: Apriliana**
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-3.3-00C8FF?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Platform-Web-7C4DFF?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Mobile-Ready-00C853?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Developer-Tama--ID-black?style=for-the-badge">
+</p>
 
 ---
 
-## 🌌 About TamaNeoCamera
+## ✨ About
 
-TamaNeoCamera is a modern web-based camera application designed to deliver a premium photography experience through an elegant Liquid Glass interface and smart camera features.
+**TamaNeoCamera** adalah aplikasi kamera berbasis web dengan antarmuka modern bergaya Liquid Glass. Dirancang untuk menghadirkan pengalaman penggunaan kamera yang praktis melalui browser, khususnya perangkat mobile.
 
-Built with HTML, CSS, and JavaScript, TamaNeoCamera combines camera controls, gesture recognition, media recording, and local gallery storage in one application.
+Menggabungkan fitur pengambilan foto, perekaman video, kontrol kamera, gesture tangan, serta berbagai pengaturan visual dalam satu aplikasi.
 
-## ✨ Features
+## 🚀 Features
 
-- **Liquid Glass UI** — Modern glass-inspired interface.
-- **Dual Camera** — Switch between front and rear cameras.
-- **Digital Zoom** — Adjustable zoom controls.
-- **Smart Gesture** — Hand gesture recognition powered by MediaPipe.
-- **HD Photo Capture** — High-quality JPEG photography.
-- **Video Recording** — Record video with audio when supported.
-- **Local Gallery** — Save photos and videos using IndexedDB.
-- **Touch Focus** — Tap the preview to request camera focus.
-- **Camera Grid** — Composition assistance.
-- **Exposure Controls** — Brightness, contrast, and saturation.
-- **Camera Filters** — Original, Vintage, Cinema, and Vivid.
-- **Time-Lapse** — Interval photo capture.
-- **Media Sharing** — Share supported media through the browser.
-- **Responsive Design** — Optimized for mobile and desktop browsers.
+### 📷 Camera System
+- Capture Photo
+- Video Recording
+- Front & Back Camera
+- Camera Switching
+- Digital Zoom
+- Pinch to Zoom
+- Flash Support (tergantung perangkat)
+- Burst Capture
+- Live Clip Companion
 
-## 🖐️ Gesture Controls
+### 🎬 Camera Modes
+- PHOTO
+- VIDEO
+- PORTRAIT
+- CINEMATIC
+- SLO-MO
+- TIME-LAPSE
+- PANO
 
-| Gesture | Action |
-|---|---|
-| 1 Finger | 1-second photo timer |
-| 3 Fingers | 3-second photo timer |
-| 5 Fingers | 5-second photo timer |
-| 2 Fingers Held | Start video |
-| Closed Fist | Stop video |
+*Beberapa mode merupakan simulasi atau pemrosesan berbasis web, bukan fitur sensor kamera native.*
 
-*Gesture recognition requires camera permission and a supported browser.*
+### 🖐️ Smart Gesture
+- Hand Detection
+- Finger Gesture Recognition
+- Gesture Camera Control
+- MediaPipe Integration
+
+### ⚙️ PRO Controls
+- ISO Simulation
+- Exposure Adjustment
+- Contrast
+- Color Adjustment
+- Visual Focus
+- Grid
+- Horizon
+- Timer
+- Sound & Vibration
+- Photo Signature
+
+### 🖼️ Gallery System
+- Photo Preview
+- Video Preview
+- Save Media
+- Share Media
+- Delete Media
+
+### 🌐 Language
+- Bahasa Indonesia
+- English
+- Language Preference Storage
+
+### 💎 Interface
+- Liquid Glass Inspired UI
+- Responsive Mobile Layout
+- Quick Controls
+- Interactive Camera Panels
+- Modern Camera Viewer
+
+---
 
 ## 🛠️ Technology
 
@@ -62,78 +90,54 @@ Built with HTML, CSS, and JavaScript, TamaNeoCamera combines camera controls, ge
 - JavaScript
 - MediaDevices API
 - MediaRecorder API
-- IndexedDB
 - Canvas API
 - MediaPipe Hands
 
 ## 📱 Compatibility
 
-TamaNeoCamera is designed for modern browsers, including:
+Aplikasi dirancang untuk browser modern yang mendukung akses kamera.
 
-- Safari on iPhone
-- Google Chrome
-- Microsoft Edge
-- Android browsers
+Rekomendasi:
+- iOS Safari
+- Android Chrome
+- Desktop Chrome / Edge
 
-Some features depend on device hardware, browser permissions, and supported camera APIs.
+**Catatan:** Akses kamera membutuhkan HTTPS atau localhost serta izin kamera dari browser. Beberapa fitur bergantung pada dukungan perangkat dan browser.
 
-## 🚀 Installation
+## 🌍 GitHub Pages Installation
 
-1. Open this repository.
-2. Download or clone the project.
-3. Open `index.html` through an HTTPS-enabled web server.
-4. Allow camera and microphone permissions.
-5. Start using TamaNeoCamera.
-
-### GitHub Pages Deployment
-
-1. Open repository Settings.
-2. Select Pages.
-3. Choose Deploy from a branch.
-4. Select the `main` branch.
-5. Select `/root`.
-6. Save and wait for deployment.
-
-**Repository:**  
-https://github.com/rhmdprtma/TamaNeoCamera
-
-## 🔐 Privacy
-
-- Camera and microphone access require user permission.
-- Captured media is stored locally using IndexedDB.
-- MediaPipe Hands loads its resources from an external CDN.
-- The application does not include a built-in cloud media upload service.
+1. Fork atau clone repository ini.
+2. Pastikan file utama bernama `index.html`.
+3. Buka repository GitHub.
+4. Masuk ke **Settings → Pages**.
+5. Pilih branch `main` dan folder `/root`.
+6. Simpan pengaturan.
+7. Buka URL GitHub Pages yang diberikan.
 
 ## ⚠️ Important Notes
 
-TamaNeoCamera is a browser-based camera application, not a replacement for native camera hardware or software.
-
-Features such as optical zoom, true 4K recording, manual ISO, ProRAW, depth-based Cinematic recording, and native Live Photo depend on device and browser capabilities.
+- Kualitas foto dan video bergantung pada kamera perangkat.
+- Flash hanya berfungsi jika perangkat dan browser mendukung torch.
+- Live Clip merupakan video pendamping, bukan format Apple Live Photo native.
+- ISO, exposure, dan beberapa kontrol PRO merupakan simulasi visual.
+- PANO belum melakukan stitching beberapa gambar menjadi panorama.
+- CINEMATIC dan SLO-MO tidak menjamin pemrosesan video native.
+- MediaPipe membutuhkan koneksi internet untuk memuat library dan model jika belum tersedia di cache.
+- Penyimpanan media mengikuti kemampuan browser dan perangkat.
 
 ## 👨‍💻 Developer
 
-**Rahmad Pratama (Tama-ID)**
+**Rahmad Pratama**  
+Brand: **Tama-ID**
 
-GitHub: https://github.com/rhmdprtma
+Credits: **Apriliana**
 
-**Partner:** Apriliana
-
-## 📄 License
-
-This project is distributed under the MIT License.
-
-See [LICENSE](LICENSE) for details.
+GitHub: [@rhmdprtma](https://github.com/rhmdprtma)
 
 ---
 
-<div align="center">
-
-**TamaNeoCamera V2.0**
-
-Designed & Developed by **Tama-ID**
-
-*Capture Beyond Limits.*
-
-© 2026 Rahmad Pratama
-
-</div>
+<p align="center">
+  <strong>© 2026 Rahmad Pratama. All Rights Reserved.</strong>
+  <br>
+  Built with passion by Tama-ID.
+</p>
