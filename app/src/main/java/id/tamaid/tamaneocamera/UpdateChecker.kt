@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
@@ -17,12 +19,24 @@ object UpdateChecker {
     fun check(activity: Activity) {
         thread {
             try {
-                val latest = URL(VERSION_URL).readText().trim().toLong()
-                val current = activity.packageManager
-                    .getPackageInfo(activity.packageName, 0).longVersionCode
+                val connection = URL(VERSION_URL).openConnection() as HttpURLConnection
+                connection.connectTimeout = 5000
+                connection.readTimeout = 5000
+                connection.instanceFollowRedirects = true
+                val latest = connection.inputStream.bufferedReader()
+                    .use { it.readText() }.trim().toLong()
+                connection.disconnect()
+                val info = activity.packageManager
+                    .getPackageInfo(activity.packageName, 0)
+                val current = if (Build.VERSION.SDK_INT >= 28) {
+                    info.longVersionCode
+                } else {
+                    @Suppress("DEPRECATION")
+                    info.versionCode.toLong()
+                }
                 if (latest > current) {
                     activity.runOnUiThread {
-                        if (!activity.isFinishing) {
+                        if (!activity.isFinishing && !activity.isDestroyed) {
                             AlertDialog.Builder(activity)
                                 .setTitle("Ada update baru")
                                 .setMessage("Versi baru TamaNeoCamera sudah tersedia. Download sekarang?")
