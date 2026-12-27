@@ -71,8 +71,12 @@ Rekomendasi iOS Safari / Android Chrome.
 - MediaPipe butuh internet untuk memuat model
 
 ## 👨‍💻 Developer
-**Rahmad Pratama** — Brand: **Tama-ID**
+**Rahmad Pratama** 
+
+Brand: **Tama-ID**
+
 Credits: **Apriliana**
+
 GitHub: [@rhmdprtma](https://github.com/rhmdprtma)
 
 ---
