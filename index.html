@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000">
 <title>TamaNeoCamera V4.1</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TamaNeo">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <style>
 :root{--yellow:#ffd60a}
@@ -105,7 +112,6 @@ font-weight:700;background:#ffffff17;border:1px solid #ffffff25}
 #viewerActions button{padding:10px 12px;border-radius:20px;background:#ffffff18;font-size:12px}
 #flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80}
 #focus{display:none;position:fixed;width:65px;height:65px;border:2px solid var(--yellow);border-radius:6px;pointer-events:none;z-index:5}
-#focus.big{width:118px;height:118px}
 .panel p{line-height:1.7;color:#e8f6fb;margin:12px 0;font-size:14px}
 #aboutLogo{width:85px;height:85px;border-radius:50%;margin:25px auto;
 background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-shadow:0 0 35px #35bfff80}
@@ -117,7 +123,6 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
 <div id="indicators"><span id="indFlash">⚡</span><span id="indLive">◎</span>
 <span class="ev"><span id="indEV">0,0</span><small>EV</small></span><span id="indNight">☾</span></div>
 <div id="status" class="glass"></div>
-
 <div id="zoom">
  <button class="zoomBtn" data-zoom=".5">0.5×</button>
  <button class="zoomBtn active" data-zoom="1">1×</button>
@@ -125,7 +130,6 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  <button class="zoomBtn" data-zoom="3">3×</button>
 </div>
 <div id="zoomDial"><div id="zoomVal">1,0x</div><canvas id="dialCanvas" width="740" height="236"></canvas></div>
-
 <div id="shutterRow">
  <img id="thumb" alt="Galeri">
  <button id="shutter" aria-label="Shutter"></button>
@@ -138,7 +142,6 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  </div>
 </div>
 <div id="modePill" class="glass"><div id="modeBubble"></div><div id="modeTrack"></div></div>
-
 <div id="quick"><div class="grab"></div><div class="qgrid">
  <div class="qitem" id="qFlash"><button>
   <svg viewBox="0 0 24 24" fill="#ffd60a"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
@@ -168,7 +171,6 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
 </div>
 <div id="expoRow"><span>-2</span><input id="exposure" type="range" min="-2" max="2" step=".1" value="0"><span>+2</span></div>
 </div>
-
 <section class="panel" id="settings">
  <div class="panelHead"><button class="back" data-back>‹</button><h2>Pengaturan Kamera</h2>
  <button class="back" data-home>✕</button></div>
@@ -197,14 +199,12 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  <button class="action" id="aboutBtn">ⓘ Tentang TamaNeoCamera</button>
  <button class="action" id="restartBtn">↻ Restart Kamera</button>
 </section>
-
 <section class="panel" id="gallery">
  <div class="panelHead"><button class="back" data-back>‹</button><h2>Galeri Saya</h2>
  <button class="back" data-home>✕</button></div>
  <p id="galleryCount">0 Media</p><div id="galleryGrid"></div>
  <div id="empty">Belum ada foto atau video.</div>
 </section>
-
 <section class="panel" id="guide">
  <div class="panelHead"><button class="back" data-back>‹</button><h2>Panduan Kamera</h2></div>
  <p><b>Foto:</b> Tekan shutter. Tahan untuk Burst, langsung jepret.</p>
@@ -214,7 +214,6 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  <p><b>Zoom:</b> Ketuk buat loncat, geser ke atas buat dial, tombolnya hilang pas dial muncul.</p>
  <p><b>Gestur:</b> 1 jari 1 detik, 3 jari 3 detik, 5 jari 5 detik, 10 jari 10 detik. Dua jari mulai video, kepalan berhenti.</p>
 </section>
-
 <section class="panel" id="about">
  <div class="panelHead"><button class="back" data-back>‹</button><h2>Tentang</h2></div>
  <div id="aboutLogo"></div><h2 style="text-align:center">TamaNeoCamera</h2>
@@ -224,13 +223,11 @@ background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-sh
  <p><b>Mitra</b><br>Apriliana</p>
  <p style="text-align:center">© 2026 Tama-ID</p>
 </section>
-
 <div id="viewer"><div id="viewerMedia"></div>
  <div id="viewerActions">
   <button id="viewerClose">Tutup</button><button id="viewerShare">Bagikan</button>
   <button id="viewerSave">Simpan</button><button id="viewerDelete">Hapus</button>
  </div></div>
-
 <script>
 'use strict';
 const $=id=>document.getElementById(id),cam=$('cam');
@@ -244,7 +241,6 @@ const settings={gesture:true,save:false,sound:true,vibrate:true,mirror:true,grid
 function notify(m){const el=$('status');el.textContent=m;el.style.display='block';
  clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.display='none',2300);}
 function vibrate(ms=20){if(settings.vibrate&&navigator.vibrate)navigator.vibrate(ms);}
-/* Bahasa */
 const i18n={'Pengaturan Kamera':'Camera Settings','Bahasa':'Language','Kamera Gesture':'Gesture Camera',
 'Simpan Otomatis':'Auto Save','Suara Shutter':'Shutter Sound','Getaran':'Vibration',
 'Mirror Kamera Depan':'Front Mirror','Grid Kamera':'Camera Grid','Resolusi Video':'Video Resolution',
@@ -332,7 +328,6 @@ async function startCamera(){
 $('restartBtn').onclick=startCamera;$('quality').onchange=startCamera;$('fps').onchange=startCamera;
 $('flipBtn').onclick=async()=>{if(camBusy)return;if(recording)await stopVideo();
  facing=facing==='environment'?'user':'environment';zoom=1;updateZoomButtons();await startCamera();};
-/* Zoom */
 function updateZoomButtons(){document.querySelectorAll('[data-zoom]').forEach(b=>
  b.classList.toggle('active',Math.abs(+b.dataset.zoom-zoom)<.05));}
 const dial=$('zoomDial'),dctx=$('dialCanvas').getContext('2d');
@@ -382,7 +377,6 @@ cam.addEventListener('touchend',e=>{if(e.changedTouches.length!==1||pinchStart){
 cam.addEventListener('click',e=>{const f=$('focus');f.style.display='block';
  f.style.left=(e.clientX-32)+'px';f.style.top=(e.clientY-32)+'px';
  setTimeout(()=>f.style.display='none',1000);});
-/* Mode + gelembung */
 const pill=$('modePill'),track=$('modeTrack'),bubble=$('modeBubble'),ITEM=92;
 modes.forEach((m,i)=>{const b=document.createElement('button');b.className='mode';b.textContent=m;
  b.onclick=()=>{if(!dragMoved)setMode(i);};track.appendChild(b);});
@@ -410,7 +404,6 @@ pill.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;
  bubble.style.transition='transform .45s cubic-bezier(.34,1.6,.4,1)';
  setMode(dragMoved?Math.round(modeIdx-(e.clientX-dragStart)/ITEM):modeIdx);});
 window.addEventListener('resize',()=>setMode(modeIdx,false));
-/* Galeri */
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('TamaNeoCameraDB',2);
  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('media'))
   r.result.createObjectStore('media',{keyPath:'id',autoIncrement:true});};
@@ -444,7 +437,6 @@ function downloadItem(item){const url=URL.createObjectURL(item.blob),a=document.
   (item.type==='video'?(item.blob.type.includes('mp4')?'mp4':'webm'):'jpg');
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),3000);}
-/* Foto bersih */
 function shutterSound(){if(!settings.sound)return;try{const ctx=new AudioContext(),
  o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=950;g.gain.value=.035;
  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.055);
@@ -485,7 +477,6 @@ function recordLiveClip(){return new Promise(resolve=>{
   r.onstop=()=>fin(parts.length?new Blob(parts,{type:r.mimeType||'video/webm'}):null);
   r.start();setTimeout(()=>{try{r.state!=='inactive'&&r.stop();}catch(e){fin(null);}},1800);
  }catch(e){fin(null);}});}
-/* Video lewat canvas */
 let recCanvas=null,recCtx=null,recRaf=0;
 function drawRecFrame(){if(!recording)return;
  const crop=getCrop(cam.videoWidth,cam.videoHeight,16/9,zoom);
@@ -527,7 +518,6 @@ function countdownThen(sec,cb){if(countdownActive)return;countdownActive=true;le
  countdownTimer=setInterval(()=>{s--;
   if(s<=0){clearInterval(countdownTimer);countdownActive=false;cb();}
   else notify('Foto dalam '+s);},1000);}
-/* Siri perintah suara */
 function siriListen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){notify('Perintah suara tidak didukung browser ini');return;}
@@ -540,7 +530,6 @@ function siriListen(){
   else notify('Siri dengar: "'+t+'"');};
  r.onerror=()=>notify('Siri tidak dengar, coba lagi');
  r.start();}
-/* Shutter, Burst langsung jepret */
 $('shutter').addEventListener('pointerdown',e=>{e.preventDefault();longPressed=false;
  pressTimer=setTimeout(()=>{if(activeMode()==='FOTO'&&!recording){longPressed=true;
   capturePhoto(true);burstTimer=setInterval(()=>capturePhoto(true),450);notify('Burst Mode');}},550);});
@@ -554,7 +543,6 @@ $('shutter').addEventListener('pointerup',()=>{clearTimeout(pressTimer);
  else capturePhoto();});
 $('shutter').addEventListener('pointercancel',()=>{clearTimeout(pressTimer);longPressed=true;
  if(burstTimer){clearInterval(burstTimer);burstTimer=null;}});
-/* Viewer */
 let viewerLiveUrl=null;
 function openViewer(id){const item=items.find(x=>x.id===id);if(!item)return;currentItem=item;
  const box=$('viewerMedia');box.innerHTML='';
@@ -579,7 +567,6 @@ $('viewerShare').onclick=async()=>{if(!currentItem)return;try{
 $('viewerDelete').onclick=async()=>{if(!currentItem||!confirm('Hapus media ini?'))return;
  await dbOp('readwrite',s=>s.delete(currentItem.id));closeViewer();await refreshGallery();
  notify('Media dihapus');};
-/* Gestur per tangan */
 let hands=null,handsBusy=false,gestureLoop=false,handsRaf=0,gestureState='',gestureSince=0,gestureCooldown=0;
 function countFingers(lm){let n=0;
  [8,12,16,20].forEach((tip,i)=>{if(lm[tip].y<lm[[6,10,14,18][i]].y)n++;});
@@ -616,6 +603,9 @@ function runHandsLoop(){if(gestureLoop||!hands)return;gestureLoop=true;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){
  if(recording)stopVideo();stopGestureLoop();}
  else if(settings.gesture&&stream)startHands();});
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>
+  navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 (async()=>{applyLang();setMode(3,false);setLive(true);
  try{db=await openDB();await refreshGallery();}catch(e){notify('Penyimpanan lokal tidak tersedia');}
  await startCamera();})();
