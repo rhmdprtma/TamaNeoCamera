@@ -1,282 +1,101 @@
- <p align="center">
-  <img src="logo.png" alt="TamaNeoCamera Logo" width="120">
+<p align="center">
+  <img src="logo.png" alt="TamaNeoCamera" width="120">
 </p>
 
-<h1 align="center">📸 TamaNeoCamera V4.1</h1>
-
-<h3 align="center">Advanced Web Camera Experience — by Tama-ID</h3>
+# 📸 TamaNeoCamera V4.1
+### Advanced Camera Experience — by Tama-ID
 
 <p align="center">
-  <strong>iPhone Camera Feel • Liquid Glass • Gesture Control • Voice Control</strong>
+  <strong>iPhone Camera Feel • Liquid Glass • Gesture • Voice Control</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Version-4.1-FFD60A?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Platform-Web-7C4DFF?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Platform-Web%20%2B%20Android-7C4DFF?style=for-the-badge">
   <img src="https://img.shields.io/badge/PWA-Installable-00C853?style=for-the-badge">
   <img src="https://img.shields.io/badge/Developer-Tama--ID-black?style=for-the-badge">
 </p>
 
+<p align="center"><strong>Tanpa watermark • Foto bersih • Update otomatis</strong></p>
+
 <p align="center">
-  <strong>Tanpa watermark • Antarmuka modern • Pengalaman kamera fleksibel</strong>
+  <a href="releases/latest"><strong>⬇️ Download APK Android</strong></a>
 </p>
 
 ---
 
-## ✨ About TamaNeoCamera
+## ✨ About
+Kamera dengan tampilan mengikuti kamera iPhone terbaru:
+Liquid Glass, gelembung mode meluncur, dial zoom melengkung.
+Ditambah fitur khas Tama-ID: gestur tangan, perintah suara,
+galeri permanen, dan pengaturan lengkap.
 
-**TamaNeoCamera V4.1** adalah aplikasi kamera berbasis web dengan tampilan modern yang terinspirasi dari pengalaman kamera iPhone.
-
-Menggunakan desain **Liquid Glass UI**, animasi antarmuka yang halus, sliding camera mode, curved zoom dial, serta berbagai fitur interaktif.
-
-Dikembangkan oleh **Tama-ID** dengan menghadirkan pengalaman kamera yang praktis melalui browser maupun instalasi aplikasi.
-
-TamaNeoCamera mendukung:
-
-- Android melalui APK.
-- iPhone dan iPad melalui PWA.
-- Desktop melalui browser.
+Tersedia dalam dua versi:
+- **Web / PWA** — buka link, bisa di-install ke home screen
+- **APK Android** — aplikasi native, download di Releases,
+  ada pemberitahuan kalo ada versi baru
 
 ## 🚀 Features
+- 📷 Foto, video, kamera depan/belakang, burst langsung jepret
+- 🔍 Zoom dial 0,5x–5x, ketuk loncat, geser ke atas dial muncul
+- 🎬 Mode: SLO-MO, VIDEO, SIRI, FOTO, POTRET, CINEMATIC, TIME-LAPSE, PANO
+- 🎙️ SIRI: perintah suara "foto", "video", "timer"
+- ✋ Gestur: 1/3/5/10 jari timer, 2 jari video, kepalan berhenti
+- 🖼️ Galeri permanen, simpan, bagikan, hapus, Live Clip tekan lama
+- 🌙 Mode Malam, Kilat, Live, Timer, Eksposur
+- 📐 Aspek 4:3, 16:9, 1:1, Penuh — bingkai dan hasil foto ikut berubah
+- 🎨 Filter ala iPhone: Vivid, Dramatis, Mono, Silvertone, Noir,
+  masing-masing ada varian Hangat dan Sejuk
+- 🌐 Bahasa Indonesia & English
+- ⚙️ Settings & About
 
-### 📷 Camera System
-- Photo Capture.
-- Video Recording.
-- Front & Rear Camera.
-- Burst Capture.
-- Camera Switching.
-- Zoom Control.
-- Exposure Adjustment.
+*Beberapa mode simulasi berbasis web, bukan sensor native.*
 
-### 🎬 Camera Modes
-- SLO-MO.
-- VIDEO.
-- SIRI (Voice Control).
-- PHOTO.
-- PORTRAIT.
-- CINEMATIC.
-- TIME-LAPSE.
-- PANO.
+## 📱 APK Android
+1. Buka tab **Releases** di repo ini
+2. Download `TamaNeoCamera.apk`
+3. Install, izinkan kamera dan mikrofon
+4. Kalo ada versi baru, aplikasi bakal ngasih tau sendiri
 
-*Beberapa mode merupakan simulasi berbasis web dan tidak semuanya menggunakan pemrosesan kamera native.*
+APK dibangun otomatis tiap ada update, jadi yang di Releases
+selalu versi paling baru.
 
-### 🔍 Advanced Zoom
-- Zoom dial interaktif.
-- Rentang zoom hingga 0,5x–5x sesuai dukungan perangkat.
-- Tap-to-zoom.
-- Sliding zoom interface.
-- Smooth zoom interaction.
+## 🛠️ Technology
+HTML • CSS Liquid Glass • JavaScript • MediaDevices •
+MediaRecorder • Canvas • IndexedDB • MediaPipe Hands •
+Web Speech API • PWA • Kotlin • CameraX • GitHub Actions
 
-### 🎙️ Voice Control
-Perintah suara yang didukung sesuai implementasi:
+## 📁 Structure
+index.html • manifest.json • sw.js • icon.svg
+icon-192.png • icon-512.png • logo.png
+app/ (kode Android) • .github/workflows/ (build APK otomatis)
+README.md • LICENSE
 
-- Foto.
-- Video.
-- Timer.
+## 🌍 GitHub Pages
+1. Settings → Pages
+2. Branch `main`, folder `/root`, Save
+3. Buka URL-nya, di HP pilih Add to Home Screen
 
-Menggunakan Web Speech API apabila tersedia di browser.
-
-### ✋ Gesture Control
-Kontrol kamera menggunakan deteksi tangan:
-
-- 1 jari: Timer.
-- 3 jari: Timer.
-- 5 jari: Timer.
-- 10 jari: Timer.
-- 2 jari: Video.
-- Kepalan tangan: Stop recording.
-
-*Pengenalan gestur membutuhkan kamera, pencahayaan, dan pemuatan model MediaPipe.*
-
-### 🖼️ Gallery System
-- Penyimpanan media lokal.
-- Preview foto dan video.
-- Save.
-- Share.
-- Delete.
-- Live Clip dengan tekan lama.
-
-### 🌙 Camera Settings
-- Night Mode.
-- Flash.
-- Live Mode.
-- Aspect Ratio.
-- Timer.
-- Exposure.
-- Filters.
-- Language Settings.
-
-### ⚙️ Additional Features
-- Indonesian & English.
-- Liquid Glass Interface.
-- Sliding Mode Selector.
-- Animated Zoom Dial.
-- Settings & About.
-- Progressive Web App.
-
----
-
-## 📲 Download & Installation
-
-### Android APK
-
-Pengguna Android dapat mengunduh versi APK melalui GitHub Releases.
-
-<p align="center">
-  <a href="https://github.com/rhmdprtma/TamaNeoCamera/releases/latest">
-    <img src="https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white">
-  </a>
-</p>
-
-1. Buka halaman GitHub Releases.
-2. Pilih versi terbaru.
-3. Unduh file APK yang tersedia.
-4. Ikuti petunjuk instalasi Android.
-5. Buka TamaNeoCamera.
-
-### iPhone & iPad (PWA)
-
-TamaNeoCamera dapat dipasang melalui Safari tanpa harus mengunduh APK.
-
-1. Buka TamaNeoCamera melalui Safari.
-2. Tekan tombol Share.
-3. Pilih Add to Home Screen.
-4. Tekan Add.
-5. Buka aplikasi dari Home Screen.
-
-### Web Version
-
-Akses langsung melalui GitHub Pages tanpa instalasi.
-
-<p align="center">
-  <a href="https://rhmdprtma.github.io/TamaNeoCamera/">
-    <img src="https://img.shields.io/badge/OPEN-WEB_CAMERA-7C4DFF?style=for-the-badge">
-  </a>
-</p>
-
-*Pastikan alamat GitHub Pages sesuai dengan konfigurasi repository.*
-
----
-
-## 🌐 GitHub Pages Setup
-
-Untuk mengaktifkan GitHub Pages:
-
-1. Buka repository TamaNeoCamera.
-2. Masuk ke Settings.
-3. Pilih Pages.
-4. Pada Build and Deployment, pilih Deploy from a branch.
-5. Pilih branch `main`.
-6. Pilih folder `/(root)`.
-7. Tekan Save.
-
-Tunggu proses deployment selesai.
-
----
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| HTML5 | Application Structure |
-| CSS3 | Liquid Glass UI |
-| JavaScript | Application Logic |
-| MediaDevices API | Camera Access |
-| MediaRecorder API | Video Recording |
-| Canvas API | Image & Video Processing |
-| IndexedDB | Local Media Storage |
-| MediaPipe Hands | Hand Gesture Detection |
-| Web Speech API | Voice Recognition |
-| Service Worker | Offline Caching |
-| Web App Manifest | PWA Installation |
-
----
-
-## 📁 Project Structure
-
-```text
-TamaNeoCamera/
-│
-├── index.html
-├── manifest.json
-├── sw.js
-│
-├── icon.svg
-├── icon-192.png
-├── icon-512.png
-├── logo.png
-│
-├── README.md
-└── LICENSE
-```
-
----
-
-## 📱 Compatibility
-
-| Platform | Support |
-|---|---|
-| Android | APK / Browser |
-| iPhone | Safari / PWA |
-| iPad | Safari / PWA |
-| Windows | Modern Browser |
-| macOS | Modern Browser |
-
-### Requirements
-
-- Browser yang mendukung MediaDevices API.
-- Koneksi HTTPS untuk akses kamera.
-- Izin kamera dan mikrofon.
-- Internet untuk memuat model MediaPipe.
-- Dukungan fitur browser untuk fungsi tertentu.
-
-*Kompatibilitas setiap fitur bergantung pada perangkat, sistem operasi, dan browser.*
-
----
-
-## 🔐 Privacy & Security
-
-TamaNeoCamera dirancang untuk menggunakan akses kamera dan mikrofon melalui izin browser.
-
-Beberapa hal penting:
-
-- Kamera hanya dapat digunakan setelah izin diberikan.
-- Mikrofon membutuhkan izin tersendiri.
-- Media lokal disimpan menggunakan mekanisme penyimpanan browser apabila fitur tersebut digunakan.
-- Data IndexedDB dapat terhapus ketika data situs dibersihkan.
-- Tidak ada jaminan bahwa seluruh fitur berjalan secara offline.
-
-Jangan memberikan izin kamera atau mikrofon kepada aplikasi yang tidak dipercaya.
-
----
-
-## ⚠️ Important Notes
-
-1. Zoom 0,5x ultra-wide asli bergantung pada dukungan lensa perangkat.
-2. Live Clip bukan Live Photo native iPhone.
-3. Flash bergantung pada kemampuan kamera dan browser.
-4. Voice Control bergantung pada dukungan Web Speech API.
-5. Gesture Control membutuhkan MediaPipe Hands.
-6. Beberapa mode kamera merupakan simulasi berbasis web.
-7. Kualitas hasil foto dan video bergantung pada perangkat.
-8. PWA dan APK dapat memiliki perbedaan kemampuan karena lingkungan eksekusinya.
-
----
+Kamera butuh HTTPS dan izin browser.
+Rekomendasi iOS Safari / Android Chrome.
 
 ## 📜 Changelog
-
 | Version | Changes |
-|---|---|
-| V4.1 | Voice Control, Language Settings, Per-Hand Gesture, PWA |
-| V4.0 | iPhone Layout, Mode Below Shutter, Canvas Video |
-| V3.4 | Six-Dots Panel, Sliding Bubble, Zoom Dial |
-| V3.3 | Gallery, Video, Gesture Fixes |
+| --- | --- |
+| 4.2 | APK Android native, filter 10 ala iPhone, aspek beneran, ikon logo, cek update |
+| 4.1 | Siri voice, language, per-hand gesture, PWA |
+| 4.0 | iPhone layout, mode below shutter, canvas video |
+| 3.4 | Six-dots panel, sliding bubble, zoom dial |
+| 3.3 | Gallery, video, gesture fixes |
 
----
+## ⚠️ Notes
+- Zoom 0,5x ultra-wide asli tergantung akses lensa perangkat
+- Live Clip bukan Live Photo native iPhone
+- Flash, Siri, dan gestur tergantung dukungan perangkat
+- MediaPipe butuh internet untuk memuat model
+- Filter di preview APK berupa tint, hasil fotonya kena filter penuh
 
 ## 👨‍💻 Developer
-
 **Rahmad Pratama**
 
 Brand: **Tama-ID**
@@ -285,24 +104,8 @@ Credits: **Apriliana**
 
 GitHub: [@rhmdprtma](https://github.com/rhmdprtma)
 
-Repository: [TamaNeoCamera](https://github.com/rhmdprtma/TamaNeoCamera)
-
 ---
-
-## 📄 License
-
-This project is protected by its accompanying LICENSE file.
-
-Please read the LICENSE before copying, modifying, redistributing, or using this project.
-
----
-
 <p align="center">
-  <strong>© 2026 Rahmad Pratama. All Rights Reserved.</strong>
-  <br>
+  <strong>© 2026 Rahmad Pratama. All Rights Reserved.</strong><br>
   Built with passion by Tama-ID. 🫧
-  <br><br>
-  <strong>TamaNeoCamera V4.1</strong>
-  <br>
-  <i>Experience the next level of web camera technology.</i>
 </p>
