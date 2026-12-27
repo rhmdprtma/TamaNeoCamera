@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000">
 <title>TamaNeoCamera V4.1</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -91,7 +91,7 @@ button{color:#fff;border:0;background:none;cursor:pointer}
 #flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80}
 #focus{display:none;position:fixed;width:65px;height:65px;border:2px solid var(--yellow);border-radius:6px;pointer-events:none;z-index:5}
 .panel p{line-height:1.7;color:#e8f6fb;margin:12px 0;font-size:14px}
-#aboutLogo{width:85px;height:85px;border-radius:50%;margin:25px auto;background:radial-gradient(circle at 30% 20%,#b9f4ff,#1284c9 50%,#061a35);box-shadow:0 0 35px #35bfff80}
+#aboutLogo{width:85px;height:85px;border-radius:22px;margin:25px auto;display:block;object-fit:cover;box-shadow:0 0 35px #35bfff80}
 </style>
 </head>
 <body>
@@ -157,7 +157,18 @@ button{color:#fff;border:0;background:none;cursor:pointer}
 <div class="setting"><span>Kecerahan</span><input id="brightness" type="range" min="50" max="150" value="100"></div>
 <div class="setting"><span>Kontras</span><input id="contrast" type="range" min="50" max="150" value="100"></div>
 <div class="setting"><span>Saturasi</span><input id="saturation" type="range" min="0" max="200" value="110"></div>
-<div class="setting"><span>Filter</span><select id="filter"><option value="none">Asli</option><option value="grayscale(1)">Hitam &amp; Putih</option><option value="sepia(.5)">Vintage</option><option value="saturate(1.5)">Cerah</option><option value="contrast(1.2)">Sinematik</option></select></div>
+<div class="setting"><span>Filter</span><select id="filter">
+<option value="none">Asli</option>
+<option value="saturate(1.55) contrast(1.12)">Vivid</option>
+<option value="saturate(1.55) contrast(1.12) sepia(.28) hue-rotate(-8deg)">Vivid Hangat</option>
+<option value="saturate(1.55) contrast(1.12) hue-rotate(12deg)">Vivid Sejuk</option>
+<option value="saturate(.82) contrast(1.32) brightness(.94)">Dramatis</option>
+<option value="saturate(.85) contrast(1.32) brightness(.94) sepia(.32) hue-rotate(-8deg)">Dramatis Hangat</option>
+<option value="saturate(.82) contrast(1.32) brightness(.94) hue-rotate(14deg)">Dramatis Sejuk</option>
+<option value="grayscale(1) contrast(1.05)">Mono</option>
+<option value="grayscale(1) contrast(.88) brightness(1.14)">Silvertone</option>
+<option value="grayscale(1) contrast(1.55) brightness(.86)">Noir</option>
+</select></div>
 <button class="action" id="guideBtn">📖 Panduan Penggunaan</button>
 <button class="action" id="aboutBtn">ⓘ Tentang TamaNeoCamera</button>
 <button class="action" id="restartBtn">↻ Restart Kamera</button>
@@ -178,7 +189,7 @@ button{color:#fff;border:0;background:none;cursor:pointer}
 </section>
 <section class="panel" id="about">
 <div class="panelHead"><button class="back" data-back>‹</button><h2>Tentang</h2></div>
-<div id="aboutLogo"></div><h2 style="text-align:center">TamaNeoCamera</h2>
+<img id="aboutLogo" src="logo.png" alt="Logo TamaNeoCamera"><h2 style="text-align:center">TamaNeoCamera</h2>
 <p style="text-align:center">Sistem Kamera Profesional V4.1</p>
 <p>Kamera berbasis web dengan tampilan mengikuti kamera iPhone sekarang, ditambah gestur, galeri, dan pengaturan khas TamaNeoCamera.</p>
 <p><b>Pengembang</b><br>Rahmad Pratama (Tama-ID)</p>
@@ -197,6 +208,7 @@ let stream=null,currentTrack=null,facing='environment',zoom=1,recording=false,re
 let items=[],currentItem=null,db=null,flashMode=0,timerSec=0,aspect='4:3',night=false,live=true;
 let timeLapseTimer=null,pressTimer=null,burstTimer=null,longPressed=false,modeIdx=3,camBusy=false;
 let currentPanel=null,panelHistory=[],countdownActive=false,countdownTimer=null;
+let ultraDeviceId=null,mainDeviceId=null,usingUltra=false;
 const modes=['SLO-MO','VIDEO','SIRI','FOTO','POTRET','CINEMATIC','TIME-LAPSE','PANO'];
 const activeMode=()=>modes[modeIdx];
 const settings={gesture:true,save:false,sound:true,vibrate:true,mirror:true,grid:false};
@@ -256,7 +268,7 @@ flash:{title:'KILAT',opts:[['Mati',0],['Hidup',1],['Otomatis',2]],cur:()=>flashM
 live:{title:'LIVE',opts:[['Mati',false],['Hidup',true]],cur:()=>live,set:setLive},
 aspect:{title:'ASPEK',opts:[['4:3','4:3'],['16:9','16:9'],['1:1','1:1'],['Penuh','Penuh']],cur:()=>aspect,set:setAspect},
 timer:{title:'TIMER',opts:[['Mati',0],['3 detik',3],['5 detik',5],['10 detik',10]],cur:()=>timerSec,set:setTimer},
-filter:{title:'FILTER',opts:[['Asli',0],['Hitam Putih',1],['Vintage',2],['Cerah',3],['Sinematik',4]],cur:()=>$('filter').selectedIndex,set:setFilterIdx},
+filter:{title:'FILTER',opts:[['Asli',0],['Vivid',1],['Vivid Hangat',2],['Vivid Sejuk',3],['Dramatis',4],['Dramatis Hangat',5],['Dramatis Sejuk',6],['Mono',7],['Silvertone',8],['Noir',9]],cur:()=>$('filter').selectedIndex,set:setFilterIdx},
 night:{title:'MODE MALAM',opts:[['Otomatis',false],['Hidup',true]],cur:()=>night,set:setNight}};
 function showPicker(type){const t=$('pickerTitle'),p=$('picker');
 $('expoRow').style.display='none';
@@ -281,17 +293,32 @@ $('indLive').onclick=()=>openQuick('live');
 $('indEVBtn').onclick=()=>openQuick('expo');
 $('indNight').onclick=()=>openQuick('night');
 $('exposure').oninput=e=>{$('indEV').textContent=(+e.target.value).toFixed(1).replace('.',',');cameraFilter();};
-function updateTransform(){cam.style.transform=(facing==='user'&&settings.mirror?'scaleX(-1) ':'')+`scale(${Math.max(1,zoom)})`;}
+function updateTransform(){const s=usingUltra?Math.max(1,zoom*2):Math.max(1,zoom);
+cam.style.transform=(facing==='user'&&settings.mirror?'scaleX(-1) ':'')+`scale(${s})`;}
+async function findLenses(){try{
+const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+const back=devs.filter(d=>/back|rear|environment|belakang/i.test(d.label));
+const pool=back.length?back:devs;
+const ultra=pool.find(d=>/ultra|0\.5|wide angle|super wide/i.test(d.label));
+if(ultra)ultraDeviceId=ultra.deviceId;
+const main=pool.find(d=>d.deviceId!==(ultra&&ultra.deviceId)&&!/tele|zoom|macro/i.test(d.label));
+if(main&&!mainDeviceId)mainDeviceId=main.deviceId;
+}catch(e){}}
 async function startCamera(){
 if(camBusy)return;camBusy=true;
 if(!navigator.mediaDevices?.getUserMedia){notify('Browser tidak mendukung kamera');camBusy=false;return;}
 if(recording)await stopVideo();stopGestureLoop();
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
 const w=+$('quality').value;
-try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:Math.round(w*9/16)},frameRate:{ideal:+$('fps').value}},audio:true});}
-catch(e){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});}
+const wantId=facing==='environment'?(usingUltra?ultraDeviceId:mainDeviceId):null;
+const video=wantId?{deviceId:{exact:wantId},width:{ideal:w},height:{ideal:Math.round(w*9/16)},frameRate:{ideal:+$('fps').value}}
+:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:Math.round(w*9/16)},frameRate:{ideal:+$('fps').value}};
+try{try{stream=await navigator.mediaDevices.getUserMedia({video,audio:true});}
+catch(e){usingUltra=false;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});}
 cam.srcObject=stream;await cam.play();
 currentTrack=stream.getVideoTracks()[0];
+if(facing==='environment'&&!usingUltra&&!mainDeviceId)mainDeviceId=currentTrack.getSettings?.().deviceId||null;
+await findLenses();
 updateTransform();cameraFilter();
 if(settings.gesture)startHands();
 notify('Kamera berhasil diaktifkan');
@@ -299,7 +326,7 @@ notify('Kamera berhasil diaktifkan');
 camBusy=false;}
 $('restartBtn').onclick=startCamera;$('quality').onchange=startCamera;$('fps').onchange=startCamera;
 $('flipBtn').onclick=async()=>{if(camBusy)return;if(recording)await stopVideo();
-facing=facing==='environment'?'user':'environment';zoom=1;updateZoomButtons();await startCamera();};
+facing=facing==='environment'?'user':'environment';usingUltra=false;zoom=1;updateZoomButtons();await startCamera();};
 function updateZoomButtons(){document.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('active',Math.abs(+b.dataset.zoom-zoom)<.05));}
 const dial=$('zoomDial'),dctx=$('dialCanvas').getContext('2d');
 let dialTimer=null,dialDrag=false,dialStartX=0,dialStartZoom=1;
@@ -324,7 +351,13 @@ $('zoomVal').textContent=zoom.toFixed(1).replace('.',',')+'x';}
 function showDial(){dial.classList.add('show');$('zoom').classList.add('hide');drawDial();
 clearTimeout(dialTimer);dialTimer=setTimeout(hideDial,1800);}
 function hideDial(){dial.classList.remove('show');$('zoom').classList.remove('hide');}
-function setZoom(z){zoom=Math.max(.5,Math.min(5,z));updateTransform();updateZoomButtons();drawDial();}
+async function setZoom(z){z=Math.max(.5,Math.min(5,z));
+if(facing==='environment'&&z<1&&!usingUltra){
+await findLenses();
+if(ultraDeviceId){usingUltra=true;zoom=z;updateZoomButtons();await startCamera();drawDial();return;}
+notify('0,5x tidak dikasih Safari di HP ini');z=1;}
+if(z>=1&&usingUltra){usingUltra=false;zoom=z;updateZoomButtons();await startCamera();drawDial();return;}
+zoom=z;updateTransform();updateZoomButtons();drawDial();}
 dial.addEventListener('pointerdown',e=>{dialDrag=true;dialStartX=e.clientX;dialStartZoom=zoom;dial.setPointerCapture(e.pointerId);clearTimeout(dialTimer);});
 dial.addEventListener('pointermove',e=>{if(dialDrag)setZoom(dialStartZoom*Math.pow(2,(e.clientX-dialStartX)/130));});
 dial.addEventListener('pointerup',()=>{dialDrag=false;showDial();});
@@ -406,7 +439,7 @@ function shutterSound(){if(!settings.sound)return;try{const ctx=new AudioContext
 o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.055);o.onended=()=>ctx.close();}catch(e){}}
 function getCrop(sw,sh,ratio,z){let cw=sw,ch=sh;
 if(sw/sh>ratio)cw=sh*ratio;else ch=sw/ratio;
-const zz=Math.max(1,z);cw/=zz;ch/=zz;
+const zz=Math.max(1,usingUltra?z*2:z);cw/=zz;ch/=zz;
 return{x:(sw-cw)/2,y:(sh-ch)/2,w:cw,h:ch};}
 async function capturePhoto(skipLive=false){
 if(!cam.videoWidth){notify('Kamera belum siap');return;}
