@@ -11,7 +11,7 @@ android {
         applicationId = "id.tamaid.tamaneocamera"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "5.0.0"
     }
 
