@@ -4,9 +4,16 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -60,6 +67,7 @@ jobs:
         with:
           tag_name: latest
           name: TamaNeoCamera Latest
+          make_latest: true
           body: Build otomatis dari branch main.
           files: |
             TamaNeoCamera.apk
